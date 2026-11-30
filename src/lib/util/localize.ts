@@ -17,7 +17,7 @@ export async function getLocaleSafe(): Promise<string> {
 }
 
 /** Çeviri haritasından (locale → alanlar) aktif locale için alanları döndürür. */
-export function pickTranslation<T extends Record<string, any>>(
+export function pickTranslation<T extends object>(
   translations: Record<string, T> | null | undefined,
   locale: string
 ): Partial<T> | null {

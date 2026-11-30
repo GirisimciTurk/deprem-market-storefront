@@ -1,10 +1,15 @@
 import React from "react"
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest"
-import { render, screen, fireEvent } from "@testing-library/react"
+import { render, screen, fireEvent, waitFor } from "@testing-library/react"
 import ResellerForm from "./reseller-form"
 
 // Form, başvuruyu ve sözleşmeleri sunucu eylemleriyle (dtm) yapar.
 const submitApplication = vi.fn()
+// KVKK aydınlatma satırının bağlantısı ülke önekini useParams'tan alır.
+vi.mock("next/navigation", () => ({
+  useParams: () => ({ countryCode: "tr" }),
+}))
+
 vi.mock("@lib/data/reseller", () => ({
   listSellerContracts: () => Promise.resolve([]),
   submitApplication: (...args: unknown[]) => submitApplication(...args),
@@ -63,6 +68,9 @@ describe("ResellerForm Component (Bayimiz Olun)", () => {
       screen.getByPlaceholderText("Örn: 532 000 00 00")
     ).toBeInTheDocument()
     expect(screen.getByLabelText("Ülke kodu")).toBeInTheDocument()
+    // Kişisel veri toplayan form: KVKK aydınlatma bağlantısı altta.
+    expect(screen.getByTestId("kvkk-notice")).toHaveTextContent("KVKK Aydınlatma Metni kapsamında işlenir")
+    expect(screen.getByRole("link", { name: "KVKK Aydınlatma Metni" })).toHaveAttribute("href", "/tr/kvkk")
     expect(screen.getByPlaceholderText("bayi@example.com")).toBeInTheDocument()
     expect(
       screen.getByPlaceholderText(
@@ -145,5 +153,35 @@ describe("ResellerForm Component (Bayimiz Olun)", () => {
       await screen.findByText("Vergi numarası ya da TC kimlik numarası geçerli değil.")
     ).toBeInTheDocument()
     expect(screen.queryByText("Başvurunuz Alındı!")).not.toBeInTheDocument()
+  })
+
+  describe("marketer code prefill", () => {
+    const field = () => screen.getByPlaceholderText("Size verildiyse") as HTMLInputElement
+    const reset = () => {
+      window.history.replaceState(null, "", "/")
+      document.cookie = "dt_ref=; max-age=0; path=/"
+      localStorage.clear()
+    }
+    beforeEach(reset)
+    afterEach(reset)
+
+    it("fills the code from ?ref=", async () => {
+      window.history.replaceState(null, "", "/tr/satici-ol?ref=ahmet-34")
+      render(<ResellerForm />)
+      await waitFor(() => expect(field().value).toBe("AHMET-34"))
+    })
+
+    it("fills the code from the dt_ref cookie when the address has none", async () => {
+      document.cookie = "dt_ref=SAHA-07; path=/"
+      render(<ResellerForm />)
+      await waitFor(() => expect(field().value).toBe("SAHA-07"))
+    })
+
+    it("ignores a malformed ?ref=", async () => {
+      window.history.replaceState(null, "", "/tr/satici-ol?ref=%3Cx%3E")
+      render(<ResellerForm />)
+      await new Promise((r) => setTimeout(r, 0))
+      expect(field().value).toBe("")
+    })
   })
 })

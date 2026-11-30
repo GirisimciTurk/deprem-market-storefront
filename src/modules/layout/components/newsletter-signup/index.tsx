@@ -3,10 +3,13 @@
 import { useState } from "react"
 import { Mail, Check, Loader2 } from "lucide-react"
 import { subscribeNewsletter } from "@lib/data/newsletter"
+import KvkkNotice from "@modules/common/components/kvkk-notice"
 
 /** Footer bülten kayıt formu. Anonim e-posta → dtm bülten listesi. */
 export default function NewsletterSignup() {
   const [email, setEmail] = useState("")
+  // Ticari elektronik ileti onayı (6563 s. Kanun): açık, önceden işaretlenmemiş.
+  const [marketingConsent, setMarketingConsent] = useState(false)
   const [state, setState] = useState<"idle" | "loading" | "done" | "error">("idle")
   const [error, setError] = useState<string | null>(null)
 
@@ -19,12 +22,18 @@ export default function NewsletterSignup() {
       setError("Geçerli bir e-posta adresi giriniz.")
       return
     }
+    if (!marketingConsent) {
+      setState("error")
+      setError("Abone olmak için ticari elektronik ileti onayını işaretleyin.")
+      return
+    }
     setState("loading")
     setError(null)
     const res = await subscribeNewsletter(value)
     if (res.success) {
       setState("done")
       setEmail("")
+      setMarketingConsent(false)
     } else {
       setState("error")
       setError(res.error)
@@ -83,6 +92,21 @@ export default function NewsletterSignup() {
                 )}
               </button>
             </div>
+            <label className="mt-3 flex items-start gap-2 text-xs text-slate-600 cursor-pointer sm:max-w-md">
+              <input
+                type="checkbox"
+                checked={marketingConsent}
+                onChange={(e) => {
+                  setMarketingConsent(e.target.checked)
+                  if (state === "error") setState("idle")
+                }}
+                required
+                className="mt-0.5 h-3.5 w-3.5 accent-brand-600"
+                data-testid="newsletter-consent"
+              />
+              <span>Kampanya ve duyurular için ticari elektronik ileti almayı kabul ediyorum.</span>
+            </label>
+            <KvkkNotice className="mt-1 sm:max-w-md" />
             {state === "error" && error && (
               <p className="mt-2 text-xs font-medium text-red-600" role="alert">
                 {error}

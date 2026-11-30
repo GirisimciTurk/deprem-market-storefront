@@ -7,10 +7,17 @@ import LocalizedClientLink from "@modules/common/components/localized-client-lin
 import { Button, clx } from "@modules/common/components/ui"
 import { useState } from "react"
 import {
+  freeShippingNoun,
   pickFreeShippingTarget,
   type FreeShippingTarget,
   type ShippingQuote,
 } from "@lib/util/free-shipping"
+
+/** "kargo"/"teslimat" ve yönelme hâli ("kargoya"/"teslimata"). */
+function nouns(target: FreeShippingTarget) {
+  const noun = freeShippingNoun(target)
+  return { noun, toNoun: noun === "teslimat" ? "teslimata" : "kargoya" }
+}
 
 // Ücretsiz kargo hedefi dtm'nin kargo teklifinden gelir: her satıcının kendi
 // eşiği (free_shipping_threshold) o satıcının sepetteki ara toplamına uygulanır.
@@ -77,6 +84,8 @@ function FreeShippingInline({
   target: FreeShippingTarget
   perSeller: boolean
 }) {
+  const { noun, toNoun } = nouns(target)
+
   return (
     <div className="bg-neutral-100 p-2 rounded-lg border">
       <div className="space-y-1.5">
@@ -85,15 +94,15 @@ function FreeShippingInline({
             {target.target_reached ? (
               <div className="flex items-center gap-1.5">
                 <CircleCheck size={16} className="text-green-500 inline-block" />
-                Ücretsiz kargo açıldı!
+                Ücretsiz {noun} açıldı!
               </div>
             ) : target.seller_name ? (
               <>
                 <StoreName target={target} className="text-neutral-950" />
-                ücretsiz kargoya
+                ücretsiz {toNoun}
               </>
             ) : (
-              "Ücretsiz kargo kazan"
+              `Ücretsiz ${noun} kazan`
             )}
           </div>
 
@@ -140,6 +149,7 @@ function FreeShippingPopup({
   perSeller: boolean
 }) {
   const [isClosed, setIsClosed] = useState(false)
+  const { noun, toNoun } = nouns(target)
 
   return (
     <div
@@ -170,10 +180,10 @@ function FreeShippingPopup({
                 {target.target_reached ? (
                   <div className="flex items-center gap-1.5">
                     <CircleCheck size={16} className="text-green-500 inline-block" />{" "}
-                    Ücretsiz kargo açıldı!
+                    Ücretsiz {noun} açıldı!
                   </div>
                 ) : (
-                  "Ücretsiz kargo kazan"
+                  `Ücretsiz ${noun} kazan`
                 )}
               </div>
 
@@ -183,7 +193,7 @@ function FreeShippingPopup({
                 })}
               >
                 <StoreName target={target} className="text-white" />
-                {target.seller_name ? "ücretsiz kargoya" : "Ücretsiz kargoya"}{" "}
+                {target.seller_name ? `ücretsiz ${toNoun}` : `Ücretsiz ${toNoun}`}{" "}
                 <span className="text-white">
                   <Remaining cart={cart} target={target} />
                 </span>{" "}

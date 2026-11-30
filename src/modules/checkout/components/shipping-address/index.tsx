@@ -4,8 +4,12 @@ import Input from "@modules/common/components/input"
 import Select from "@modules/common/components/select"
 import { TR_CITIES_DISTRICTS } from "@lib/util/tr-cities-districts"
 import compareAddresses from "@lib/util/compare-addresses"
+import { initialCountryCode, isTurkey, normalizeCountryCode } from "@lib/util/country"
+import { normalizeTrPhone } from "@lib/util/phone"
+import { hasValidRegion, isAddressComplete } from "@lib/util/checkout"
+import { PhoneInput } from "@modules/common/components/validated-input"
 import { Home, Briefcase, MapPin, Plus, ChevronLeft, CircleCheck } from "lucide-react"
-import React, { useEffect, useMemo, useRef, useState } from "react"
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import CountrySelect from "../country-select"
 
 const labelIcon = (name?: string | null) => {
@@ -14,6 +18,13 @@ const labelIcon = (name?: string | null) => {
   if (n.includes("iş") || n.includes("is")) return Briefcase
   return MapPin
 }
+
+/** Karşılaştırma için: ülke kodu küçük harf, telefon "+90…" biçiminde. */
+const comparable = (a: StoreAddress) => ({
+  ...a,
+  country_code: normalizeCountryCode(a.country_code),
+  phone: normalizeTrPhone(a.phone) ?? a.phone ?? "",
+})
 
 const ShippingAddress = ({
   customer,
@@ -34,14 +45,16 @@ const ShippingAddress = ({
     "shipping_address.company": cart?.shipping_address?.company || "",
     "shipping_address.postal_code": cart?.shipping_address?.postal_code || "",
     "shipping_address.city": cart?.shipping_address?.city || "",
-    "shipping_address.country_code": cart?.shipping_address?.country_code || "",
+    // Mağaza yalnız Türkiye'ye satar: bölgede tek ülke varsa ön-seçili gelir,
+    // İl/İlçe seçimleri hemen görünür.
+    "shipping_address.country_code": initialCountryCode(cart?.shipping_address?.country_code, cart?.region),
     "shipping_address.province": cart?.shipping_address?.province || "",
     "shipping_address.phone": cart?.shipping_address?.phone || "",
     email: cart?.email || "",
   })
 
   const countriesInRegion = useMemo(
-    () => cart?.region?.countries?.map((c) => c.iso_2),
+    () => cart?.region?.countries?.map((c) => normalizeCountryCode(c.iso_2)),
     [cart?.region]
   )
 
@@ -52,7 +65,7 @@ const ShippingAddress = ({
     const all = customer?.addresses ?? []
     if (!countriesInRegion || countriesInRegion.length === 0) return all
     return all.filter(
-      (a) => a.country_code && countriesInRegion.includes(a.country_code)
+      (a) => !!a.country_code && countriesInRegion.includes(normalizeCountryCode(a.country_code))
     )
   }, [customer?.addresses, countriesInRegion])
   const hasSaved = addressesInRegion.length > 0
@@ -63,18 +76,23 @@ const ShippingAddress = ({
   )
   // Kart tıklamasıyla seçildiğinde formu otomatik gönder (teslimat adımına geç).
   const [pendingSubmit, setPendingSubmit] = useState(false)
+  // Seçilen kayıtlı adreste telefon ya da geçerli il/ilçe yoksa form
+  // tamamlanmak üzere açılır; bu not formun üstünde görünür.
+  const [incompleteNote, setIncompleteNote] = useState<string | null>(null)
   const rootRef = useRef<HTMLDivElement>(null)
 
-  const setFormAddress = (
+  // Yalnız bölgeye (ülke ön-seçimi) ve kararlı setFormData'ya bağlı.
+  const region = cart?.region
+  const setFormAddress = useCallback((
     address?: StoreAddress,
     email?: string
   ) => {
     if (address) {
-      const countryCode = address?.country_code || ""
+      const countryCode = initialCountryCode(address?.country_code, region)
       let city = address?.city || ""
       let province = address?.province || ""
       // TR: yalnız geçerli İl/İlçe değerlerini ön-doldur (bozuk kayıtlar boş kalsın).
-      if (countryCode === "tr") {
+      if (isTurkey(countryCode)) {
         const cityValid = Object.prototype.hasOwnProperty.call(
           TR_CITIES_DISTRICTS,
           city
@@ -104,46 +122,66 @@ const ShippingAddress = ({
         email: email,
       }))
     }
-  }
+  }, [region])
 
+  // Sepet (sunucudan yeniden) gelince formu ondan doldur. Müşteri ve bölge de
+  // aynı sunucu çiziminden gelir; ayrı başına değişmezler.
+  const customerEmail = customer?.email
   useEffect(() => {
     if (cart && cart.shipping_address) {
       setFormAddress(cart?.shipping_address, cart?.email)
     }
 
-    if (cart && !cart.email && customer?.email) {
-      setFormAddress(undefined, customer.email)
+    if (cart && !cart.email && customerEmail) {
+      setFormAddress(undefined, customerEmail)
     }
-  }, [cart])
+  }, [cart, customerEmail, setFormAddress])
 
   // Seçili kartı ID ile takip et (compareAddresses null/"" farkında kırılgan).
   const [selectedId, setSelectedId] = useState<string>("")
 
   // İlk açılış: sepette adres varsa eşleşen kartı vurgula; yoksa varsayılanı ön-doldur.
+  // Gövde didInit ile yalnız bir kez (hasSaved'in ilk doğru olduğu çizimde) çalışır;
+  // diğer bağımlılıklar o çizimin değerlerini okumak için.
   const didInit = useRef(false)
+  const cartShippingAddress = cart?.shipping_address
   useEffect(() => {
     if (didInit.current || !hasSaved) return
     didInit.current = true
-    if (cart?.shipping_address?.address_1) {
+    if (cartShippingAddress?.address_1) {
       const match = addressesInRegion.find((a) =>
-        compareAddresses(a, cart.shipping_address as object)
+        compareAddresses(comparable(a), comparable(cartShippingAddress))
       )
       if (match) setSelectedId(match.id)
     } else {
       const pre =
         addressesInRegion.find((a) => a.is_default_shipping) ||
         addressesInRegion[0]
-      if (pre) {
+      // Eksik (telefonsuz ya da il/ilçesi geçersiz) adres ön-seçilmez.
+      if (pre && isAddressComplete(pre)) {
         setSelectedId(pre.id)
-        setFormAddress(pre as StoreAddress, customer?.email || undefined)
+        setFormAddress(pre as StoreAddress, customerEmail || undefined)
       }
     }
-  }, [hasSaved])
+  }, [hasSaved, addressesInRegion, cartShippingAddress, customerEmail, setFormAddress])
 
   // Kart seçilince: vurgula + formu doldur + (fatura adresi aynıysa) otomatik gönder.
   const handlePickSaved = (address: StoreCustomerAddress) => {
     setSelectedId(address.id)
     setFormAddress(address as StoreAddress, customer?.email || undefined)
+    // Eksik adres otomatik gönderilmez: form, eksikleri tamamlamak üzere açılır.
+    if (!isAddressComplete(address)) {
+      const missing = [
+        !normalizeTrPhone(address.phone) && "telefon",
+        !hasValidRegion(address) && "il/ilçe",
+      ].filter(Boolean)
+      setIncompleteNote(
+        `Seçtiğiniz adreste ${missing.join(" ve ")} bilgisi eksik ya da geçersiz. Lütfen aşağıda tamamlayın.`
+      )
+      setMode("manual")
+      return
+    }
+    setIncompleteNote(null)
     if (checked) setPendingSubmit(true)
   }
 
@@ -164,13 +202,13 @@ const ShippingAddress = ({
     const { name, value } = e.target
     setFormData((prev) => {
       const updated = { ...prev, [name]: value }
-      if (name === "shipping_address.country_code" && value === "tr") {
+      if (name === "shipping_address.country_code" && isTurkey(value)) {
         updated["shipping_address.city"] = ""
         updated["shipping_address.province"] = ""
       }
       if (
         name === "shipping_address.city" &&
-        prev["shipping_address.country_code"] === "tr"
+        isTurkey(prev["shipping_address.country_code"])
       ) {
         updated["shipping_address.province"] = ""
       }
@@ -198,7 +236,7 @@ const ShippingAddress = ({
           </p>
           <div className="grid grid-cols-1 small:grid-cols-2 gap-4">
             {addressesInRegion.map((a) => {
-              const Icon = labelIcon((a as any).address_name)
+              const Icon = labelIcon(a.address_name)
               const isSel = selectedId === a.id
               return (
                 <button
@@ -215,11 +253,11 @@ const ShippingAddress = ({
                   {isSel && (
                     <CircleCheck size={16} className="absolute top-3 right-3 text-brand-600" />
                   )}
-                  {(a as any).address_name && (
+                  {a.address_name && (
                     <div className="flex items-center gap-1.5 mb-1.5 text-brand-700">
                       <Icon size={14} />
                       <span className="text-xs font-bold uppercase tracking-wider">
-                        {(a as any).address_name}
+                        {a.address_name}
                       </span>
                     </div>
                   )}
@@ -274,10 +312,22 @@ const ShippingAddress = ({
       ) : (
         /* ---------- MANUEL FORM (yeni/farklı adres) ---------- */
         <>
+          {incompleteNote && (
+            <div
+              role="alert"
+              className="mb-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900"
+              data-testid="incomplete-address-note"
+            >
+              {incompleteNote}
+            </div>
+          )}
           {hasSaved && (
             <button
               type="button"
-              onClick={() => setMode("saved")}
+              onClick={() => {
+                setIncompleteNote(null)
+                setMode("saved")
+              }}
               className="flex items-center gap-1 text-small-regular text-ui-fg-interactive hover:text-ui-fg-interactive-hover mb-4"
             >
               <ChevronLeft size={16} /> Kayıtlı adreslerimden seç
@@ -347,7 +397,7 @@ const ShippingAddress = ({
               required
               data-testid="shipping-postal-code-input"
             />
-            {formData["shipping_address.country_code"] === "tr" ? (
+            {isTurkey(formData["shipping_address.country_code"]) ? (
               <Select
                 label="Şehir (İl)"
                 name="shipping_address.city"
@@ -376,7 +426,7 @@ const ShippingAddress = ({
                 data-testid="shipping-city-input"
               />
             )}
-            {formData["shipping_address.country_code"] === "tr" ? (
+            {isTurkey(formData["shipping_address.country_code"]) ? (
               <Select
                 label="İlçe"
                 name="shipping_address.province"
@@ -430,12 +480,12 @@ const ShippingAddress = ({
               required
               data-testid="shipping-email-input"
             />
-            <Input
+            <PhoneInput
               label="Telefon"
               name="shipping_address.phone"
-              autoComplete="tel"
               value={formData["shipping_address.phone"]}
               onChange={handleChange}
+              required
               data-testid="shipping-phone-input"
             />
           </div>

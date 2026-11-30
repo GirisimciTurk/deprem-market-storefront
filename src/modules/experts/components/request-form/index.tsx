@@ -3,6 +3,7 @@
 import { useState } from "react"
 import { Send, MessageSquarePlus } from "lucide-react"
 import { sendExpertRequest } from "@lib/data/expert-requests"
+import KvkkNotice from "@modules/common/components/kvkk-notice"
 
 const inputCls =
   "w-full border border-ui-border-base rounded-lg px-3.5 py-2 bg-ui-bg-base text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all"
@@ -170,6 +171,7 @@ export default function ExpertRequestForm({
       <p className="text-[0.7rem] text-ui-fg-muted">
         Talebiniz yalnızca bu uzmanla ve depremTek Market ekibiyle paylaşılır.
       </p>
+      <KvkkNotice className="text-[0.7rem]" />
     </form>
   )
 }

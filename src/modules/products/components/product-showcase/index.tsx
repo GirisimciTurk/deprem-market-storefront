@@ -1,6 +1,7 @@
 "use client"
 
 import React, { useState } from "react"
+import Image from "next/image"
 import { Video, Maximize2, Eye, X } from "lucide-react"
 import { StoreProduct, StoreProductImage } from "types/store"
 import { toReachableImageUrl } from "@lib/util/image-url"
@@ -120,9 +121,15 @@ export default function ProductShowcase({ product, images }: ShowcaseProps) {
                 {item.image && (
                   <div className="w-full lg:w-1/2">
                     <div className="overflow-hidden rounded-2xl border border-slate-200 shadow-sm relative group">
-                      <img
+                      {/* Satıcının içerik bloğundaki adres serbest metindir (host
+                          garanti değil): optimizasyon yok, adres aynen kullanılır. */}
+                      <Image
                         src={item.image}
                         alt={`${product.title} içerik görseli ${idx + 1}`}
+                        width={640}
+                        height={400}
+                        unoptimized
+                        loading="eager"
                         className="w-full h-[300px] sm:h-[400px] object-cover group-hover:scale-105 transition-transform duration-300"
                       />
                       <div
@@ -204,9 +211,13 @@ export default function ProductShowcase({ product, images }: ShowcaseProps) {
                   onClick={() => setActiveImage(img.url)}
                   className="group relative cursor-pointer aspect-square bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm hover:shadow-md hover:border-slate-300 transition-all duration-200"
                 >
-                  <img
+                  {/* Ürün görselleri: ürün galerisi (image-gallery) ile aynı kaynak ve
+                      host'lar, next/image optimizasyonuyla. Kutu kare ve relative. */}
+                  <Image
                     src={img.url}
                     alt={`${product.title} galeri görseli ${idx + 1}`}
+                    fill
+                    sizes="(min-width: 1280px) 320px, (min-width: 768px) 25vw, (min-width: 640px) 33vw, 50vw"
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                   />
                   <div className="absolute inset-0 bg-slate-950/20 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity duration-200">
@@ -262,10 +273,16 @@ export default function ProductShowcase({ product, images }: ShowcaseProps) {
             className="relative max-w-5xl max-h-[85vh] w-full h-full flex items-center justify-center"
             onClick={(e) => e.stopPropagation()}
           >
-            <img
+            {/* Büyük görsel içerik bloğundan da gelebilir (host garanti değil):
+                optimizasyon yok, boyut doğal (w-auto h-auto, en çok kutu kadar). */}
+            <Image
               src={activeImage}
               alt={`${product.title} büyük görsel`}
-              className="max-w-full max-h-full object-contain rounded-xl shadow-2xl animate-fade-in"
+              width={0}
+              height={0}
+              unoptimized
+              loading="eager"
+              className="w-auto h-auto max-w-full max-h-full object-contain rounded-xl shadow-2xl animate-fade-in"
             />
           </div>
         </div>

@@ -54,7 +54,7 @@ export async function getPreparednessKit(
       method: "POST",
       body: { need },
     })
-  } catch (e) {
+  } catch {
     return empty({ error: "Asistan şu an yanıt veremedi. Lütfen tekrar deneyin." })
   }
 

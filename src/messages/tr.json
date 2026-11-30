@@ -32,7 +32,7 @@
     "affiliateLabel": "Bir Girişimci Türk Ekosistemi İştiraki",
     "affiliateNote": "depremTek Market, Girişimci Türk çatısı altındaki Deprem Teknolojileri projesinin resmi e-ticaret iştirakidir. Mühendislik çözümlerini ürüne dönüştürerek afet hazırlığını herkes için erişilebilir kılıyoruz.",
     "paymentMethods": "Ödeme Yöntemleri",
-    "securePayment": "256-bit SSL ile güvenli ödeme",
+    "securePayment": "iyzico ile güvenli ödeme",
     "etbisLabel": "ETBİS Kayıtlı İşyeri"
   },
   "sideMenu": {
@@ -64,8 +64,8 @@
     "subheading": "Her an hazır olmak, can kurtarmak demektir. Ürünlerimiz sıradan malzemeler değil, afet anında ihtiyaç duyacağınız özel dayanımlı ekipmanlardır.",
     "card1Title": "Mühendislik & Güvenlik",
     "card1Desc": "Deprem Teknolojileri mühendisleri tarafından incelenmiş, yapısal ve yaşamsal güvenliğe uygun ürünler.",
-    "card2Title": "Hızlı Hazırlık & Sevkiyat",
-    "card2Desc": "Olası acil durumlar için siparişleriniz 24-48 saat içinde özel korumalı ambalajlarla kargoya verilir.",
+    "card2Title": "Özenli Paketleme & Sevkiyat",
+    "card2Desc": "Siparişleriniz satıcı tarafından özenle paketlenip kargoya verilir; tahmini süre ürün sayfasında belirtilir.",
     "card3Title": "Sertifikalı Standartlar",
     "card3Desc": "AFAD, Kızılay ve uluslararası insani yardım standartlarına uygun, dayanıklılık testlerinden geçmiş ekipmanlar.",
     "card4Title": "7/24 Kurumsal Destek",
@@ -115,6 +115,10 @@
     "experts": "Uzman & Hizmet",
     "findEngineer": "İnşaat Mühendisi Bul",
     "expertSignIn": "Uzman Girişi",
+    "vendorSignIn": "Satıcı Girişi",
+    "vendorSignInDesc": "Mağazanızı, ürünlerinizi ve siparişlerinizi yönetin",
+    "marketerSignIn": "Pazarlamacı Girişi",
+    "marketerSignInDesc": "Davet bağlantılarınız, mağazalarınız ve kazancınız",
     "findEngineerDesc": "İl ve uzmanlık alanına göre arayın",
     "carbonFiber": "Karbon Fiber Güçlendirme",
     "join": "Platforma Katıl",
@@ -209,10 +213,12 @@
     "copied": "Kopyalandı ✓"
   },
   "cookieConsent": {
-    "title": "Çerez Politikası ve KVKK",
-    "description": "Size daha iyi bir alışveriş deneyimi sunabilmek için çerezler kullanıyoruz. Detaylı bilgi için <cookieLink>Çerez Politikamızı</cookieLink> ve <kvkkLink>KVKK Aydınlatma Metnimizi</kvkkLink> inceleyebilirsiniz.",
+    "title": "Çerez Tercihleri",
+    "description": "Zorunlu çerezler sitenin çalışması için kullanılır. Ziyaret istatistikleri için analitik çerezler (Google Analytics) yalnızca kabul etmeniz hâlinde etkinleşir; tercihinizi dilediğiniz zaman sayfa altındaki “Çerez tercihleri” bağlantısından değiştirebilirsiniz. Ayrıntılar için <cookieLink>Çerez Politikamızı</cookieLink> ve <kvkkLink>KVKK Aydınlatma Metnimizi</kvkkLink> inceleyebilirsiniz.",
     "decline": "Reddet",
-    "accept": "Kabul Et"
+    "accept": "Kabul Et",
+    "currentAccepted": "Mevcut tercihiniz: analitik çerezler kabul edildi.",
+    "currentDeclined": "Mevcut tercihiniz: analitik çerezler reddedildi."
   },
   "billingAddress": {
     "invoiceType": "Fatura Tipi",

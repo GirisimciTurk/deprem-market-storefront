@@ -10,11 +10,7 @@ export async function generateMetadata(): Promise<Metadata> {
   }
 }
 
-export default async function GizlilikGuvenlikPage(props: {
-  params: Promise<{ countryCode: string }>
-}) {
-  const params = await props.params
-  const { countryCode } = params
+export default async function GizlilikGuvenlikPage() {
   const isTr = (await getLocale()) === "tr"
 
   if (!isTr) {
@@ -63,14 +59,14 @@ export default async function GizlilikGuvenlikPage(props: {
             Sitemiz üzerinden gerçekleştirdiğiniz tüm sipariş ve ödeme işlemleri, veri kaybını ve yetkisiz erişimi engellemek amacıyla endüstri standardı olan <strong>SSL (Secure Sockets Layer)</strong> şifreleme teknolojisiyle korunmaktadır.
           </p>
           <p>
-            Ödeme esnasında girdiğiniz kredi/banka kartı bilgileri kesinlikle tarafımızca kaydedilmemekte, depolanmamakta ve sunucularımızda barındırılmamaktadır. Kart verileri, doğrudan bankacılık sistemine (BDDK lisanslı ödeme aracı kurumları vasıtasıyla) kriptolu protokollerle iletilerek işleminiz güvenli bir şekilde sonuçlandırılmaktadır.
+            Ödeme esnasında girdiğiniz kredi/banka kartı bilgileri kesinlikle tarafımızca kaydedilmemekte, depolanmamakta ve sunucularımızda barındırılmamaktadır. Kart bilgilerinizi, lisanslı ödeme kuruluşu iyzico&rsquo;nun güvenli ödeme sayfasında girersiniz; kart verileri bankacılık sistemine iyzico aracılığıyla kriptolu protokollerle iletilerek işleminiz güvenli bir şekilde sonuçlandırılmaktadır.
           </p>
         </section>
 
         <section>
           <h2 className="text-xl font-bold text-ui-fg-base mb-3 border-b pb-2">Bilgi Güvenliği Tedbirlerimiz</h2>
           <p>
-            Şirketimiz, kişisel verilerinizin gizliliğini, bütünlüğünü ve güvenliğini sağlamak için gerekli tüm teknik ve idari güvenlik önlemlerini (erişim yetkilendirmesi, düzenli sızma testleri, güncel güvenlik duvarları ve yazılım güncellemeleri) uygulamaktadır.
+            Şirketimiz, kişisel verilerinizin gizliliğini, bütünlüğünü ve güvenliğini sağlamak için uygun teknik ve idari güvenlik önlemleri (erişim yetkilendirmesi, şifreli bağlantı, güvenlik duvarı ve yazılım güncellemeleri gibi) uygular.
           </p>
         </section>
 

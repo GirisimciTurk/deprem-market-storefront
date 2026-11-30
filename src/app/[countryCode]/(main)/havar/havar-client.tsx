@@ -2,6 +2,7 @@
 
 import { sendHavarRequest } from "@lib/data/havar"
 import { useState } from "react"
+import KvkkNotice from "@modules/common/components/kvkk-notice"
 
 type HavarType = "purchase" | "rental"
 
@@ -25,7 +26,7 @@ export default function HavarClient() {
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle")
   const [errorText, setErrorText] = useState("")
 
-  const set = (k: keyof typeof form, v: any) => setForm((f) => ({ ...f, [k]: v }))
+  const set = <K extends keyof typeof form>(k: K, v: (typeof form)[K]) => setForm((f) => ({ ...f, [k]: v }))
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -173,7 +174,7 @@ export default function HavarClient() {
                 <div>
                   <label className={labelCls}>Talep Sahibi</label>
                   <select className={inputCls} value={form.buyer_type}
-                    onChange={(e) => set("buyer_type", e.target.value)}>
+                    onChange={(e) => set("buyer_type", e.target.value as typeof form.buyer_type)}>
                     <option value="individual">Bireysel</option>
                     <option value="family">Aile</option>
                   </select>
@@ -202,7 +203,7 @@ export default function HavarClient() {
                 <div>
                   <label className={labelCls}>Kullanım Amacı</label>
                   <select className={inputCls} value={form.usage}
-                    onChange={(e) => set("usage", e.target.value)}>
+                    onChange={(e) => set("usage", e.target.value as typeof form.usage)}>
                     <option value="cargo">Kargo Taşıma</option>
                     <option value="both">Kargo + İnsan Taşıma</option>
                     <option value="human">İnsan Taşıma</option>
@@ -255,6 +256,7 @@ export default function HavarClient() {
                 className="w-full bg-brand-600 hover:bg-brand-700 disabled:bg-gray-400 text-white font-bold py-3 px-6 rounded-lg text-sm transition-colors">
                 {status === "loading" ? "Gönderiliyor..." : "Ön İlgi / Talep Bırak"}
               </button>
+              <KvkkNotice className="text-center" />
               {status === "error" && (
                 <p className="text-sm text-red-600 text-center">{errorText || "Talep gönderilemedi. Lütfen tekrar deneyin."}</p>
               )}

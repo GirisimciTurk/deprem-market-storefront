@@ -2,7 +2,7 @@
 
 import { Fragment, useState } from "react"
 import { Dialog, DialogPanel, DialogTitle, Transition, TransitionChild } from "@headlessui/react"
-import { Menu, X } from "lucide-react"
+import { ArrowUpRight, Handshake, Menu, Store, X } from "lucide-react"
 import { StoreRegion } from "types/store"
 import { useTranslations } from "next-intl"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
@@ -46,6 +46,11 @@ const MENU_GROUPS: { titleKey: string; items: NavItem[] }[] = [
     ],
   },
 ]
+// Satıcı paneli ayrı bir uygulama (satici.depremtek.market); yerelde
+// NEXT_PUBLIC_VENDOR_URL ile değiştirilir.
+export const VENDOR_PANEL_URL =
+  process.env.NEXT_PUBLIC_VENDOR_URL || "https://satici.depremtek.market"
+
 const SINGLE_LINKS: NavItem[] = [
   { key: "trackOrder", href: "/siparis-takip" },
   { key: "faq", href: "/sikca-sorulan-sorular" },
@@ -134,6 +139,46 @@ export default function CategoryDrawer({
                   {/* İçerik (kaydırılabilir) */}
                   <div className="flex-1 overflow-y-auto overscroll-contain">
                     <div className="flex flex-col gap-6 px-5 py-4">
+                      {/* Satıcı girişi: mağaza sahipleri paneline buradan geçer. */}
+                      <a
+                        href={VENDOR_PANEL_URL}
+                        onClick={close}
+                        className="group flex items-center gap-4 rounded-2xl border border-brand-100 bg-gradient-to-br from-brand-50 to-white p-4 shadow-sm transition-all hover:border-brand-300 hover:shadow-md"
+                        data-testid="drawer-vendor-signin-link"
+                      >
+                        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-brand-600 text-white shadow-sm transition-colors group-hover:bg-brand-700">
+                          <Store className="h-6 w-6" aria-hidden="true" />
+                        </span>
+                        <span className="flex min-w-0 flex-1 flex-col">
+                          <span className="text-sm font-bold text-slate-900">{tNav("vendorSignIn")}</span>
+                          <span className="text-xs text-slate-500">{tNav("vendorSignInDesc")}</span>
+                        </span>
+                        <ArrowUpRight
+                          className="h-5 w-5 shrink-0 text-brand-600 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                          aria-hidden="true"
+                        />
+                      </a>
+
+                      {/* Pazarlamacı girişi: sahadaki pazarlamacının portalı (vitrinin içinde). */}
+                      <LocalizedClientLink
+                        href="/pazarlamaci/giris"
+                        onClick={close}
+                        className="group -mt-3 flex items-center gap-4 rounded-2xl border border-amber-100 bg-gradient-to-br from-amber-50 to-white p-4 shadow-sm transition-all hover:border-amber-300 hover:shadow-md"
+                        data-testid="drawer-marketer-signin-link"
+                      >
+                        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-amber-500 text-white shadow-sm transition-colors group-hover:bg-amber-600">
+                          <Handshake className="h-6 w-6" aria-hidden="true" />
+                        </span>
+                        <span className="flex min-w-0 flex-1 flex-col">
+                          <span className="text-sm font-bold text-slate-900">{tNav("marketerSignIn")}</span>
+                          <span className="text-xs text-slate-500">{tNav("marketerSignInDesc")}</span>
+                        </span>
+                        <ArrowUpRight
+                          className="h-5 w-5 shrink-0 text-amber-600 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                          aria-hidden="true"
+                        />
+                      </LocalizedClientLink>
+
                       {MENU_GROUPS.map((group) => (
                         <div key={group.titleKey} className="flex flex-col gap-1.5">
                           <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-400">

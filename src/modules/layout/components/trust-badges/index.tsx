@@ -1,6 +1,6 @@
 import { getTranslations } from "next-intl/server"
 
-// Footer ödeme/güven bandı: kart şeması logoları + SSL güvenli ödeme + (varsa) ETBİS.
+// Footer ödeme/güven bandı: kart şeması logoları + "iyzico ile güvenli ödeme" + (varsa) ETBİS.
 //
 // ETBİS: kayıt/doğrulama linki NEXT_PUBLIC_ETBIS_URL env'inde tanımlıysa GERÇEK
 // rozet (linkli) gösterilir; yoksa hiç render edilmez. Kayıt olmadan "ETBİS

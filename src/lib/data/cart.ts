@@ -11,7 +11,8 @@ import {
   GobitCart,
   PaymentOutcome,
   finishPayment as finishGobitPayment,
-  openPaytr,
+  openIyzico,
+  openedPayment,
   rememberPaymentChoice,
   toCart,
   toShippingOption,
@@ -21,12 +22,20 @@ import {
   getAuthHeaders,
   getCacheTag,
   getCartId,
+  getRefCode,
   removeCartId,
   rememberOrderToken,
   setCartId,
 } from "./cookies"
 import { getRegion, retrieveRegion } from "./regions"
 import type { ShippingQuote } from "@lib/util/free-shipping"
+import { normalizeCountryCode } from "@lib/util/country"
+import { normalizeTrPhone, phoneError } from "@lib/util/phone"
+import { regionError } from "@lib/util/checkout"
+import { firstInvoiceError, invoiceMetadata, validateInvoice } from "@lib/util/tax-id"
+import { acceptCartAgreements } from "@lib/gobit/agreements"
+import { shopperIpFrom, type AcceptedHashes } from "@lib/util/agreements"
+import { paymentOpenErrorMessage, safePaymentPageUrl, PAYMENT_OPEN_FAILED } from "@lib/util/iyzico-payment"
 
 // gobit sepeti (/store/v1/carts). Sepet kimliği vitrinin çerezinde
 // (_dt_cart_id); oturum varsa istekler onun çerezini de taşır.
@@ -39,13 +48,13 @@ async function invalidateCart() {
   revalidateTag(await getCacheTag("fulfillment"))
 }
 
-async function readCart(id: string): Promise<GobitCart> {
-  return gobitData<GobitCart>(`/store/v1/carts/${id}`, { headers: await getAuthHeaders(), cache: "no-store" })
+async function readCart(id: string, fresh = false): Promise<GobitCart> {
+  return gobitData<GobitCart>(`/store/v1/carts/${id}`, { headers: await getAuthHeaders(), cache: "no-store", fresh })
 }
 
 /** Sepetin seçili teslimatlarını siler; silinenlerin seçenek kimliklerini döner. */
 async function dropShippingMethods(cartId: string, headers: Record<string, string>): Promise<string[]> {
-  const cart = await gobitData<GobitCart>(`/store/v1/carts/${cartId}`, { headers, cache: "no-store" })
+  const cart = await gobitData<GobitCart>(`/store/v1/carts/${cartId}`, { headers, cache: "no-store", fresh: true })
   const methods = cart.shipping_methods ?? []
   for (const m of methods) {
     await gobitFetch(`/store/v1/carts/${cartId}/shipping-methods/${encodeURIComponent(m.id)}`, {
@@ -81,13 +90,26 @@ async function rechooseShipping(cartId: string) {
   }
 }
 
+/**
+ * Çerezdeki sepetin seçili teslimatını yeniden seçer (dtm teklifi "stale":
+ * seçili teslimatın bedeli şimdiki teklife uymuyor). Ödeme sayfası çizilirken
+ * çağrılır; önbellek etiketi tazelenmez (sepet ve teklif okumaları önbelleksiz).
+ */
+export async function requoteShipping(): Promise<boolean> {
+  const cartId = await getCartId()
+  if (!cartId) return false
+  await rechooseShipping(cartId)
+
+  return true
+}
+
 /** Sepet; kimlik verilmezse çerezdeki. Bulunamazsa çerez silinir. */
-export async function retrieveCart(cartId?: string, _fields?: string, _opts?: { fresh?: boolean }) {
+export async function retrieveCart(cartId?: string, _fields?: string, opts?: { fresh?: boolean }) {
   const id = cartId || (await getCartId())
   if (!id) return null
 
   try {
-    const c = await readCart(id)
+    const c = await readCart(id, !!opts?.fresh)
     if (c.completed_at) {
       await removeCartId()
       return null
@@ -116,10 +138,18 @@ export async function getOrSetCart(countryCode: string) {
         .then((s) => s.customer_id)
         .catch(() => undefined)
     : undefined
+  // Pazarlamacı bağlantısıyla gelinmişse kod sepete yazılır: gobit sepetin
+  // metadata'sını yalnız açılışta alır; sipariş bölünürken alıcı pazarlamacıya
+  // bağlanır (dtm pazarlamaci.go, ilk bağlantı geçerli).
+  const ref = await getRefCode()
   const created = await gobitData<GobitCart>("/store/v1/carts", {
     method: "POST",
     headers,
-    body: { country_code: countryCode, ...(customer ? { customer_id: customer } : {}) },
+    body: {
+      country_code: countryCode,
+      ...(customer ? { customer_id: customer } : {}),
+      ...(ref ? { metadata: { marketer_ref: ref } } : {}),
+    },
   })
   await setCartId(created.id)
   await invalidateCart()
@@ -136,51 +166,54 @@ const addressBody = (a: Record<string, unknown>) => ({
   city: a.city || "",
   province: a.province || "",
   postal_code: a.postal_code || "",
-  country_code: String(a.country_code || "tr").toLowerCase(),
+  country_code: normalizeCountryCode(String(a.country_code || "tr")),
   phone: a.phone || "",
+  // Fatura adresinin fatura bilgileri (invoice_type, tckn, company_title, tax_office, vkn).
+  ...(a.metadata && typeof a.metadata === "object" ? { metadata: a.metadata } : {}),
 })
 
 export async function updateCart(data: StoreCartUpdate) {
   const cartId = await getCartId()
   if (!cartId) throw new Error("No existing cart found, please create one before updating")
   const headers = await getAuthHeaders()
-  const d = data as Record<string, any>
 
   try {
-    if (d.email !== undefined || d.customer_id !== undefined) {
+    if (data.email !== undefined || data.customer_id !== undefined) {
       await gobitFetch(`/store/v1/carts/${cartId}`, {
         method: "POST",
         headers,
         body: {
-          ...(d.email !== undefined ? { email: d.email } : {}),
-          ...(d.customer_id ? { customer_id: d.customer_id } : {}),
+          ...(data.email !== undefined ? { email: data.email } : {}),
+          ...(data.customer_id ? { customer_id: data.customer_id } : {}),
         },
       })
     }
-    if (d.shipping_address) {
+    if (data.shipping_address) {
       await gobitFetch(`/store/v1/carts/${cartId}/shipping-address`, {
         method: "PUT",
         headers,
-        body: addressBody(d.shipping_address),
+        body: addressBody(data.shipping_address),
       })
     }
-    if (d.billing_address) {
+    if (data.billing_address) {
       await gobitFetch(`/store/v1/carts/${cartId}/billing-address`, {
         method: "PUT",
         headers,
-        body: addressBody(d.billing_address),
+        body: addressBody(data.billing_address),
       })
     }
-    if (Array.isArray(d.promo_codes)) {
-      for (const code of d.promo_codes) {
+    if (Array.isArray(data.promo_codes)) {
+      for (const code of data.promo_codes) {
         await gobitFetch(`/store/v1/carts/${cartId}/promotions`, { method: "POST", headers, body: { code } })
       }
     }
   } catch (e) {
     throw new Error(message(e))
   }
-  // İndirim satıcı ara toplamını, dolayısıyla ücretsiz kargo eşiğini değiştirebilir.
-  if (Array.isArray(d.promo_codes) && d.promo_codes.length) await rechooseShipping(cartId)
+  // İndirim satıcı ara toplamını, dolayısıyla ücretsiz kargo eşiğini; adres
+  // (il) mağaza teslimatının ücretini değiştirebilir: seçili teslimat yeniden
+  // seçilip yeni bedelle fiyatlanır.
+  if ((Array.isArray(data.promo_codes) && data.promo_codes.length) || data.shipping_address) await rechooseShipping(cartId)
   await invalidateCart()
 
   return retrieveCart(cartId)
@@ -289,8 +322,8 @@ export async function setShippingMethod({ cartId, shippingMethodId }: { cartId: 
 }
 
 /**
- * Ödeme yöntemi seçimi. PayTR oturumu tutar ve adres kesinleşince, son adımda
- * açılır (openPaytrPayment); burada yalnız seçim tutulur.
+ * Ödeme yöntemi seçimi. iyzico oturumu tutar ve adres kesinleşince, son adımda
+ * açılır (openIyzicoPayment); burada yalnız seçim tutulur.
  */
 export async function initiatePaymentSession(
   cart: StoreCart,
@@ -310,10 +343,12 @@ export async function submitPromotionForm(currentState: unknown, formData: FormD
   const code = formData.get("code") as string
   try {
     await applyPromotions([code])
-  } catch (e: any) {
-    return e.message
+  } catch (e) {
+    return (e as Error).message
   }
 }
+
+type AddressFields = { city?: string | null; province?: string | null; country_code?: string | null }
 
 export async function setAddresses(currentState: unknown, formData: FormData) {
   try {
@@ -321,27 +356,63 @@ export async function setAddresses(currentState: unknown, formData: FormData) {
     const cartId = await getCartId()
     if (!cartId) throw new Error("No existing cart found when setting addresses")
 
+    // Adres alanları metin girişleri: FormData değerleri string (yoksa null).
+    const field = (name: string) => formData.get(name) as string | null
     const pick = (prefix: string) => ({
-      first_name: formData.get(`${prefix}.first_name`),
-      last_name: formData.get(`${prefix}.last_name`),
-      address_1: formData.get(`${prefix}.address_1`),
-      address_2: (formData.get(`${prefix}.address_2`) as string) || "",
-      company: formData.get(`${prefix}.company`),
-      postal_code: formData.get(`${prefix}.postal_code`),
-      city: formData.get(`${prefix}.city`),
-      country_code: formData.get(`${prefix}.country_code`),
-      province: formData.get(`${prefix}.province`),
-      phone: formData.get(`${prefix}.phone`),
+      first_name: field(`${prefix}.first_name`),
+      last_name: field(`${prefix}.last_name`),
+      address_1: field(`${prefix}.address_1`),
+      address_2: field(`${prefix}.address_2`) || "",
+      company: field(`${prefix}.company`),
+      postal_code: field(`${prefix}.postal_code`),
+      city: field(`${prefix}.city`),
+      country_code: field(`${prefix}.country_code`),
+      province: field(`${prefix}.province`),
+      phone: field(`${prefix}.phone`),
     })
+    // Teslimat adresi: telefon zorunlu (Türkiye numarası, "+90…" biçimine
+    // çevrilir), il/ilçe listeden.
     const shipping = pick("shipping_address")
-    const data = {
+    const shippingProblem = phoneError(shipping.phone as string) || regionError(shipping as AddressFields)
+    if (shippingProblem) return shippingProblem
+    shipping.phone = normalizeTrPhone(shipping.phone as string)
+
+    // Fatura bilgileri her zaman sorulur ve fatura adresinin metadata'sına
+    // yazılır (address_2'ye değil). Fatura adresi teslimat adresiyle aynıysa
+    // da fatura adresi gönderilir: teslimat adresinin kopyası, bu metadata ile.
+    const { info, errors } = validateInvoice({
+      invoice_type: formData.get("invoice.type") as string,
+      tckn: formData.get("invoice.tckn") as string,
+      company_title: formData.get("invoice.company_title") as string,
+      tax_office: formData.get("invoice.tax_office") as string,
+      vkn: formData.get("invoice.vkn") as string,
+    })
+    const invoiceProblem = firstInvoiceError(errors)
+    if (invoiceProblem) return invoiceProblem
+
+    const same = formData.get("same_as_billing") === "on"
+    const billing = same ? { ...shipping } : pick("billing_address")
+    if (!same) {
+      const billingRegion = regionError(billing as AddressFields)
+      if (billingRegion) return `Fatura adresi: ${billingRegion}`
+      const billingPhone = ((billing.phone as string) || "").trim()
+      if (billingPhone) {
+        const normalized = normalizeTrPhone(billingPhone)
+        if (!normalized) return `Fatura adresi: ${phoneError(billingPhone)}`
+        billing.phone = normalized
+      } else {
+        billing.phone = shipping.phone
+      }
+    }
+
+    const data: StoreCartUpdate = {
       shipping_address: shipping,
-      billing_address: formData.get("same_as_billing") === "on" ? shipping : pick("billing_address"),
-      email: formData.get("email"),
-    } as any
+      billing_address: { ...billing, metadata: invoiceMetadata(info) },
+      email: formData.get("email") as string,
+    }
     await updateCart(data)
-  } catch (e: any) {
-    return e.message
+  } catch (e) {
+    return (e as Error).message
   }
 
   redirect(`/${formData.get("shipping_address.country_code")}/checkout?step=delivery`)
@@ -354,15 +425,23 @@ async function settle(done: Completed) {
   revalidateTag(await getCacheTag("orders"))
 }
 
+/** Ödemeyi açan eylemlerin hata yanıtı; agreements_changed: belgeleri yeniden oku ve göster. */
+export type PaymentStartError = { error: string; agreements_changed?: boolean }
+
 /**
  * Ödemesi sayfasız sağlayıcıyla (manual) sepeti tamamlar ve siparişe gider.
- * PayTR'nin tamamlaması ödeme sonuç sayfasındadır (finishPayment).
+ * Önce gösterilen belgelerin kabulü kaydedilir (accepted: gösterilen metnin
+ * özetleri); kaydedilemezse sipariş verilmez ve hata döner.
+ * iyzico'nun tamamlaması ödeme sonuç sayfasındadır (finishPayment).
  */
-export async function placeOrder(cartId?: string) {
-  const id = cartId || (await getCartId())
-  if (!id) throw new Error("No existing cart found when placing an order")
+export async function placeOrder(accepted?: AcceptedHashes): Promise<PaymentStartError | void> {
+  const id = await getCartId()
+  if (!id) return { error: "Sepet bulunamadı." }
 
   const headers = await getAuthHeaders()
+  const acceptance = await acceptCartAgreements(id, accepted, headers)
+  if (!acceptance.ok) return { error: acceptance.error, agreements_changed: acceptance.agreementsChanged }
+
   const cart = await readCart(id)
   let done: Completed
   try {
@@ -379,27 +458,42 @@ export async function placeOrder(cartId?: string) {
   redirect(`/${countryCode}/order/${done.order_id}/confirmed`)
 }
 
-/** PayTR iframe'i için ödeme oturumunu açar; iframe jetonunu ya da hatayı döner. */
-export async function openPaytrPayment(): Promise<{ iframe_token?: string; error?: string }> {
+/**
+ * iyzico ödeme oturumunu açar ve ödeme sayfasının (iyzico'nun barındırdığı
+ * sayfa; taksit ve 3D Secure orada) adresini ya da hatayı döner. Tarayıcı
+ * oraya tam sayfa yönlenir; oturum kimliği ve tamamlama sırrı HttpOnly
+ * çerezde kalır, hiçbir URL'ye girmez.
+ *
+ * Oturum açılmadan ÖNCE alışverişçinin gördüğü belgelerin kabulü (accepted:
+ * gösterilen metnin özetleri) adresi ve tarayıcısıyla gobit'e yazılır; sepet
+ * gösterildikten sonra değiştiyse (409) ya da kabul kaydedilemezse ödeme
+ * açılmaz. Açılış hatası (ör. bir satıcının ödeme hesabı tamamlanmamış)
+ * Türkçe metniyle döner.
+ */
+export async function openIyzicoPayment(
+  accepted?: AcceptedHashes
+): Promise<{ payment_page_url?: string; error?: string; agreements_changed?: boolean }> {
   const id = await getCartId()
   if (!id) return { error: "Sepet bulunamadı." }
+  const headers = await getAuthHeaders()
+  const acceptance = await acceptCartAgreements(id, accepted, headers)
+  if (!acceptance.ok) return { error: acceptance.error, agreements_changed: acceptance.agreementsChanged }
   try {
-    const h = await nextHeaders()
-    const ip = (h.get("x-forwarded-for") ?? "").split(",")[0].trim() || h.get("x-real-ip") || "127.0.0.1"
-    const opened = await openPaytr(await readCart(id), ip, await getAuthHeaders())
-    const token = opened.data.iframe_token
+    const ip = shopperIpFrom(await nextHeaders()) || "127.0.0.1"
+    const opened = await openIyzico(await readCart(id, true), ip, headers)
+    const url = safePaymentPageUrl(opened.data.payment_page_url)
 
-    return typeof token === "string" && token
-      ? { iframe_token: token }
-      : { error: "PayTR ödeme sayfası açılamadı." }
+    return url ? { payment_page_url: url } : { error: PAYMENT_OPEN_FAILED }
   } catch (e) {
-    return { error: message(e) }
+    if (e instanceof GobitError) return { error: paymentOpenErrorMessage(e) }
+    return { error: PAYMENT_OPEN_FAILED }
   }
 }
 
 /**
- * PayTR dönüşünde sepeti açık ödemeyle tamamlar. Sipariş oluştuysa jetonu
- * saklanır ve sepet çerezi silinir.
+ * iyzico dönüşünde sepeti açık ödemeyle tamamlar. gobit sepeti ödeme
+ * bildirilince kendisi de tamamlar (ADR 0438); bu çağrı o durumda aynı
+ * siparişi verir. Sipariş oluştuysa jetonu saklanır ve sepet çerezi silinir.
  */
 export async function finishPayment(): Promise<PaymentOutcome> {
   const outcome = await finishGobitPayment(await getAuthHeaders())
@@ -408,7 +502,20 @@ export async function finishPayment(): Promise<PaymentOutcome> {
   return outcome
 }
 
-/** PayTR ödemesini geri çeker (ödeme sayfasından vazgeçildiğinde). */
+/**
+ * iyzico ödemeyi reddetti: açık ödeme geri çekilir ki bir sonraki deneme
+ * yeni bir ödeme sayfası açsın (sepet korunur). Dönüşte adı geçen oturum
+ * çerezdekinden başkaysa (daha yeni bir ödeme açılmış) dokunulmaz.
+ */
+export async function withdrawFailedPayment(sessionId?: string | null) {
+  const p = await openedPayment()
+  if (!p) return
+  if (sessionId && p.sessionId !== sessionId) return
+  await withdrawPayment(await getAuthHeaders())
+  await invalidateCart()
+}
+
+/** Açık ödemeyi geri çeker (ödemeden vazgeçildiğinde). */
 export async function cancelPayment() {
   await withdrawPayment(await getAuthHeaders())
   await invalidateCart()
@@ -434,7 +541,7 @@ export async function listCartOptions() {
  * dtm'nin kargo teklifi: sepetin şimdiki hâliyle desi ve satıcı eşiklerine
  * göre kargo bedeli, satıcı satıcı. Okunamazsa null.
  */
-export async function getShippingQuote(cartId?: string): Promise<ShippingQuote | null> {
+export async function getShippingQuote(cartId?: string, fresh = false): Promise<ShippingQuote | null> {
   const id = cartId || (await getCartId())
   if (!id) return null
 
@@ -442,6 +549,7 @@ export async function getShippingQuote(cartId?: string): Promise<ShippingQuote |
     query: { cart_id: id },
     headers: await getAuthHeaders(),
     cache: "no-store",
+    fresh,
   }).catch(() => null)
 }
 

@@ -8,18 +8,27 @@ import OnboardingCta from "@modules/order/components/onboarding-cta"
 import OrderDetails from "@modules/order/components/order-details"
 import ShippingDetails from "@modules/order/components/shipping-details"
 import PaymentDetails from "@modules/order/components/payment-details"
+import OrderAgreements from "@modules/order/components/order-agreements"
 import TransferRequestForm from "@modules/account/components/transfer-request-form"
+import type { ShopperDelivery } from "@lib/util/delivery"
+import type { Agreement } from "@lib/util/agreements"
 import { StoreOrder } from "types/store"
 
 type OrderCompletedTemplateProps = {
   order: StoreOrder
   /** Oturumdaki müşteri bu siparişi hesabına ekleyebilir (devir talebi). */
   claimable?: boolean
+  /** dtm'nin mağaza teslimatları (oturumlu müşteride); teslimat satırını yazar. */
+  deliveries?: ShopperDelivery[]
+  /** Ödeme öncesi onaylanıp saklanan belgeler (Ön Bilgilendirme, Mesafeli Satış). */
+  agreements?: Agreement[]
 }
 
 export default async function OrderCompletedTemplate({
   order,
   claimable = false,
+  deliveries = [],
+  agreements = [],
 }: OrderCompletedTemplateProps) {
   const cookies = await nextCookies()
 
@@ -47,8 +56,9 @@ export default async function OrderCompletedTemplate({
           </Heading>
           <Items order={order} />
           <CartTotals totals={order} />
-          <ShippingDetails order={order} />
+          <ShippingDetails order={order} deliveries={deliveries} />
           <PaymentDetails order={order} />
+          <OrderAgreements agreements={agreements} />
           <Help />
         </div>
       </div>

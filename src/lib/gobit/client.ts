@@ -37,6 +37,11 @@ export type GobitInit = {
   headers?: Record<string, string>
   next?: NextFetchRequestConfig
   cache?: RequestCache
+  /**
+   * Aynı çizimde aynı GET'in önceki yanıtını (Next'in istek ezberi) kullanma:
+   * okuma, araya giren bir yazımdan sonra yeniden yapılıyorsa.
+   */
+  fresh?: boolean
 }
 
 function search(query?: Query) {
@@ -85,6 +90,8 @@ export async function gobitResponse(path: string, init: GobitInit = {}): Promise
     body: init.form ?? (init.body === undefined ? undefined : JSON.stringify(init.body)),
     next: init.next,
     cache: init.cache ?? (init.method && init.method !== "GET" ? "no-store" : undefined),
+    // Sinyal taşıyan istek ezberlenmez (Next request memoization).
+    ...(init.fresh ? { signal: new AbortController().signal } : {}),
   })
 }
 

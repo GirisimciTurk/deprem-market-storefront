@@ -51,13 +51,19 @@ export default function ProductActions({
   const [isAdding, setIsAdding] = useState(false)
   const countryCode = useParams().countryCode as string
 
-  // Reset options only when switching to a completely different product page
+  // Reset options only when switching to a completely different product page.
+  // Aynı ürünün yeniden çizimi (ör. v_id yazılınca gelen taze `product` nesnesi)
+  // seçimi sıfırlamasın: etki varyantlar değişince de çalışır ama yalnız ürün
+  // kimliği değiştiyse sıfırlar.
+  const optionsProductId = useRef<string | null>(null)
   useEffect(() => {
+    if (optionsProductId.current === product.id) return
+    optionsProductId.current = product.id
     if (product.variants && product.variants.length > 0) {
       const variantOptions = optionsAsKeymap(product.variants[0].options)
       setOptions(variantOptions ?? {})
     }
-  }, [product.id])
+  }, [product.id, product.variants])
 
   const selectedVariant = useMemo(() => {
     if (!product.variants || product.variants.length === 0) {
@@ -86,7 +92,15 @@ export default function ProductActions({
     })
   }, [product.variants, options])
 
+  // Adres çubuğu eşitlemesi yalnız seçim değişince çalışır; yönlendirici ve
+  // güncel adres o çizimin değerleri olarak buradan okunur (etkiyi tetiklemez).
+  const latestUrl = useRef({ router, pathname, searchParams })
   useEffect(() => {
+    latestUrl.current = { router, pathname, searchParams }
+  })
+
+  useEffect(() => {
+    const { router, pathname, searchParams } = latestUrl.current
     const params = new URLSearchParams(searchParams.toString())
     const value = isValidVariant ? selectedVariant?.id : null
 
@@ -182,7 +196,6 @@ export default function ProductActions({
   })
 
   const priceObj = selectedVariant ? variantPrice : cheapestPrice
-  const priceValue = priceObj?.calculated_price_number || 0
 
   return (
     <>
@@ -280,12 +293,12 @@ export default function ProductActions({
         {/* Uygulatma yolu: mağazanın uygulama noktası ve anlaşmalı uzmanları,
             mağaza yoksa uzman dizini. */}
         <LocalizedClientLink
-          href={(product as any).seller?.handle ? `/satici/${(product as any).seller.handle}#uygulama` : "/uzmanlar"}
+          href={product.seller?.handle ? `/satici/${product.seller.handle}#uygulama` : "/uzmanlar"}
           className="flex items-center justify-center gap-2 rounded-lg border border-brand-200 bg-brand-50 px-4 py-2.5 text-sm font-semibold text-brand-700 hover:bg-brand-100"
         >
           🛠️ Uygulatmak istiyorum
         </LocalizedClientLink>
-        <InstallmentCargoInfo price={priceValue / 100} />
+        <InstallmentCargoInfo />
         <MobileActions
           product={product}
           variant={selectedVariant}

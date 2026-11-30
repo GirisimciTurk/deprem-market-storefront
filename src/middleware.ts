@@ -6,6 +6,7 @@ import {
   confirmedOrderId,
   withOrderToken,
 } from "@lib/util/order-tokens"
+import { REF_COOKIE, refCookieOptions, validRefCode } from "@lib/util/ref-code"
 
 const BACKEND_URL = process.env.NEXT_PUBLIC_GOBIT_BACKEND_URL
 const PUBLISHABLE_API_KEY = process.env.NEXT_PUBLIC_GOBIT_PUBLISHABLE_KEY
@@ -108,6 +109,18 @@ async function getCountryCode(
 }
 
 /**
+ * Pazarlamacı bağlantısı (?ref=KOD): geçerli kod, yanıtla dt_ref çerezine yazılır
+ * (lib/util/ref-code.ts). Son gelen kod geçerli; ilk bağlantıyı arka uç korur.
+ */
+function keepRefCode(request: NextRequest, response: NextResponse): NextResponse {
+  const code = validRefCode(request.nextUrl.searchParams.get("ref"))
+  if (code && request.cookies.get(REF_COOKIE)?.value !== code) {
+    response.cookies.set(REF_COOKIE, code, refCookieOptions())
+  }
+  return response
+}
+
+/**
  * Middleware to handle region selection and onboarding status.
  */
 export async function middleware(request: NextRequest) {
@@ -184,7 +197,7 @@ export async function middleware(request: NextRequest) {
     // retrieveCart düşürür. Sayfa artık sipariş e-postasından da açıldığı
     // için burada silmek, o sırada doldurulan yeni sepeti kaybettirirdi.
 
-    return response
+    return keepRefCode(request, response)
   }
 
   // if the url doesn't have the country, redirect to it
@@ -193,7 +206,7 @@ export async function middleware(request: NextRequest) {
   const queryString = request.nextUrl.search || ""
   const redirectUrl = `${request.nextUrl.origin}/${country}${redirectPath}${queryString}`
 
-  return NextResponse.redirect(redirectUrl, 307)
+  return keepRefCode(request, NextResponse.redirect(redirectUrl, 307))
 }
 
 export const config = {

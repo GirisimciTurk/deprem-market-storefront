@@ -12,6 +12,8 @@ import Input from "@modules/common/components/input"
 import Modal from "@modules/common/components/modal"
 import AddressRegionFields from "./address-region-fields"
 import AddressLabelPicker from "./address-label-picker"
+import { PhoneInput } from "@modules/common/components/validated-input"
+import { addressPlace } from "@lib/util/checkout"
 import { Button, Heading, Text, clx } from "@modules/common/components/ui"
 import Spinner from "@modules/common/icons/spinner"
 import React, { useActionState, useEffect, useState } from "react"
@@ -73,15 +75,15 @@ const EditAddress: React.FC<EditAddressProps> = ({
       >
         <div className="flex flex-col">
           <div className="flex items-center justify-between mb-2">
-            {(address as any).address_name ? (
+            {address.address_name ? (
               <div className="flex items-center gap-1.5 text-brand-700">
                 {(() => {
-                  const n = String((address as any).address_name).toLowerCase()
+                  const n = String(address.address_name).toLowerCase()
                   const Icon = n.includes("ev") ? Home : n.includes("iş") || n.includes("is") ? Briefcase : MapPin
                   return <Icon size={15} />
                 })()}
                 <span className="text-xs font-bold uppercase tracking-wider">
-                  {(address as any).address_name}
+                  {address.address_name}
                 </span>
               </div>
             ) : (
@@ -113,10 +115,9 @@ const EditAddress: React.FC<EditAddressProps> = ({
               {address.address_2 && <span>, {address.address_2}</span>}
             </span>
             <span data-testid="address-postal-city">
-              {address.postal_code}, {address.city}
+              {[address.postal_code, addressPlace(address)].filter(Boolean).join(" ")}
             </span>
             <span data-testid="address-province-country">
-              {address.province && `${address.province}, `}
               {address.country_code?.toUpperCase()}
             </span>
           </Text>
@@ -149,7 +150,7 @@ const EditAddress: React.FC<EditAddressProps> = ({
           <input type="hidden" name="addressId" value={address.id} />
           <Modal.Body>
             <div className="grid grid-cols-1 gap-y-2">
-              <AddressLabelPicker initial={(address as any).address_name} />
+              <AddressLabelPicker initial={address.address_name} />
               <div className="grid grid-cols-2 gap-x-2">
                 <Input
                   label="Ad"
@@ -204,10 +205,10 @@ const EditAddress: React.FC<EditAddressProps> = ({
                 defaultCity={address.city}
                 defaultProvince={address.province}
               />
-              <Input
+              <PhoneInput
                 label="Telefon"
                 name="phone"
-                autoComplete="phone"
+                required
                 defaultValue={address.phone || undefined}
                 data-testid="phone-input"
               />

@@ -10,7 +10,7 @@ const CountrySelect = forwardRef<
   NativeSelectProps & {
     region?: StoreRegion
   }
->(({ placeholder = "Country", region, defaultValue, ...props }, ref) => {
+>(({ placeholder = "Ülke", region, defaultValue, ...props }, ref) => {
   const innerRef = useRef<HTMLSelectElement>(null)
 
   useImperativeHandle<HTMLSelectElement | null, HTMLSelectElement | null>(
@@ -32,6 +32,7 @@ const CountrySelect = forwardRef<
   return (
     <NativeSelect
       ref={innerRef}
+      aria-label={placeholder}
       placeholder={placeholder}
       defaultValue={defaultValue}
       {...props}

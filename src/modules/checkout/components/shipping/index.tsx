@@ -4,13 +4,17 @@ import { Radio, RadioGroup } from "@headlessui/react"
 import { setShippingMethod } from "@lib/data/cart"
 import { calculatePriceForShippingOption } from "@lib/data/fulfillment"
 import { convertToLocale } from "@lib/util/money"
+import { deliveryLineLabel, isQuoteBlocked, isSellerDelivery } from "@lib/util/delivery"
+import { deliveryOptionLabel } from "@lib/util/checkout"
+import type { ShippingQuote } from "@lib/util/free-shipping"
+import DeliveryQuoteNotice from "@modules/shipping/components/delivery-quote-notice"
 import { StoreAddress, StoreCart, StoreCartShippingOption } from "types/store"
 import ErrorMessage from "@modules/checkout/components/error-message"
 import Divider from "@modules/common/components/divider"
 import RadioMark from "@modules/common/components/radio"
 import { Button, clx, Heading, Text } from "@modules/common/components/ui"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
-import { useEffect, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 
 const PICKUP_OPTION_ON = "__PICKUP_ON"
 const PICKUP_OPTION_OFF = "__PICKUP_OFF"
@@ -18,6 +22,8 @@ const PICKUP_OPTION_OFF = "__PICKUP_OFF"
 type ShippingProps = {
   cart: StoreCart
   availableShippingMethods: StoreCartShippingOption[] | null
+  /** dtm'nin kargo teklifi: mağaza teslimatı grupları ve teslim edilemeyen iller. */
+  shippingQuote?: ShippingQuote | null
 }
 
 function formatAddress(address: StoreAddress) {
@@ -49,6 +55,7 @@ function formatAddress(address: StoreAddress) {
 const Shipping: React.FC<ShippingProps> = ({
   cart,
   availableShippingMethods,
+  shippingQuote = null,
 }) => {
   const [isLoading, setIsLoading] = useState(false)
   const [isLoadingPrices, setIsLoadingPrices] = useState(true)
@@ -69,29 +76,56 @@ const Shipping: React.FC<ShippingProps> = ({
 
   const isOpen = searchParams.get("step") === "delivery"
 
-  const _shippingMethods = availableShippingMethods?.filter((sm) => {
-    const isPickup =
-      sm.service_zone?.fulfillment_set?.type === "pickup"
+  // Mağaza teslimatı: arka uç teslim edilemeyen sepete seçenek sunmaz; adım
+  // nedenini yazar ve ödemeye geçirmez. Tüm gruplar mağaza teslimatıysa
+  // seçenek kargo firması adıyla değil "Mağaza teslimatı" diye görünür.
+  const blocked = isQuoteBlocked(shippingQuote)
+  const quoteSellers = shippingQuote?.sellers ?? []
+  const sellerGroups = quoteSellers.filter(isSellerDelivery)
+  const allSeller = quoteSellers.length > 0 && sellerGroups.length === quoteSellers.length
+  // Seçeneğin adı teklifin gruplarından (taşıyıcı adı ve sabit süre yazılmaz).
+  const label = deliveryOptionLabel(shippingQuote)
 
-    if (isPickup) {
-      return false
-    }
+  // Seçenek listeleri yalnız sunucudan gelen liste değişince yeniden kurulur
+  // (aşağıdaki fiyat etkisi bunlara bağlı).
+  const _shippingMethods = useMemo(
+    () =>
+      availableShippingMethods?.filter((sm) => {
+        const isPickup =
+          sm.service_zone?.fulfillment_set?.type === "pickup"
 
-    // Hide flat-rate options that have no resolvable price (e.g. legacy
-    // shipping options without a price for the current region). These would
-    // otherwise render as "NaN TL".
-    if (sm.price_type === "flat") {
-      return typeof sm.amount === "number" && Number.isFinite(sm.amount)
-    }
+        if (isPickup) {
+          return false
+        }
 
-    return true
-  })
+        // Hide flat-rate options that have no resolvable price (e.g. legacy
+        // shipping options without a price for the current region). These would
+        // otherwise render as "NaN TL".
+        if (sm.price_type === "flat") {
+          return typeof sm.amount === "number" && Number.isFinite(sm.amount)
+        }
 
-  const _pickupMethods = availableShippingMethods?.filter(
-    (sm) => sm.service_zone?.fulfillment_set?.type === "pickup"
+        return true
+      }),
+    [availableShippingMethods]
+  )
+
+  const _pickupMethods = useMemo(
+    () =>
+      availableShippingMethods?.filter(
+        (sm) => sm.service_zone?.fulfillment_set?.type === "pickup"
+      ),
+    [availableShippingMethods]
   )
 
   const hasPickupOptions = !!_pickupMethods?.length
+
+  // Seçili yöntem yalnız seçenekler (yeniden) yüklenince okunur: kullanıcının
+  // seçimi değişince fiyatlar yeniden hesaplanmaz.
+  const shippingMethodIdRef = useRef(shippingMethodId)
+  useEffect(() => {
+    shippingMethodIdRef.current = shippingMethodId
+  })
 
   useEffect(() => {
     setIsLoadingPrices(true)
@@ -118,10 +152,10 @@ const Shipping: React.FC<ShippingProps> = ({
       }
     }
 
-    if (_pickupMethods?.find((m) => m.id === shippingMethodId)) {
+    if (_pickupMethods?.find((m) => m.id === shippingMethodIdRef.current)) {
       setShowPickupOptions(PICKUP_OPTION_ON)
     }
-  }, [availableShippingMethods])
+  }, [_shippingMethods, _pickupMethods, cart.id])
 
   const handleEdit = () => {
     router.push(pathname + "?step=delivery", { scroll: false })
@@ -209,6 +243,9 @@ const Shipping: React.FC<ShippingProps> = ({
                 Siparişiniz nasıl teslim edilsin?
               </span>
             </div>
+            <div className="mb-4 empty:hidden">
+              <DeliveryQuoteNotice quote={shippingQuote} context="checkout" />
+            </div>
             <div data-testid="delivery-options-container">
               <div className="pb-8 md:pt-0 pt-2">
                 {hasPickupOptions && (
@@ -249,7 +286,7 @@ const Shipping: React.FC<ShippingProps> = ({
                     </Radio>
                   </RadioGroup>
                 )}
-                {!_shippingMethods?.length && !hasPickupOptions && (
+                {!blocked && !_shippingMethods?.length && !hasPickupOptions && (
                   <Text className="txt-medium text-ui-fg-muted py-4">
                     Bu adres için uygun bir kargo yöntemi bulunamadı. Lütfen
                     teslimat adresinizi kontrol edin.
@@ -263,7 +300,7 @@ const Shipping: React.FC<ShippingProps> = ({
                     }
                   }}
                 >
-                  {_shippingMethods?.map((option) => {
+                  {!blocked && _shippingMethods?.map((option) => {
                     const isDisabled =
                       option.price_type === "calculated" &&
                       !isLoadingPrices &&
@@ -291,18 +328,10 @@ const Shipping: React.FC<ShippingProps> = ({
                           />
                           <div className="flex flex-col">
                             <span className="text-base-semi font-semibold text-ui-fg-base">
-                              {option.name === "Standart Kargo"
-                                ? "Yurtiçi Kargo"
-                                : option.name === "Hızlı Kargo"
-                                ? "MNG Kargo (Hızlı)"
-                                : option.name}
+                              {label.title}
                             </span>
                             <span className="text-xs text-ui-fg-muted">
-                              {option.name === "Standart Kargo"
-                                ? "Tahmini Teslimat: 2-3 İş Günü"
-                                : option.name === "Hızlı Kargo"
-                                ? "Tahmini Teslimat: Ertesi Gün (1 İş Günü)"
-                                : "2-3 İş Günü"}
+                              {label.subtitle}
                             </span>
                           </div>
                         </div>
@@ -327,6 +356,34 @@ const Shipping: React.FC<ShippingProps> = ({
                     )
                   })}
                 </RadioGroup>
+                {!blocked && sellerGroups.length > 0 && (
+                  <ul
+                    className="mt-2 flex flex-col gap-y-1 text-xs text-ui-fg-subtle"
+                    data-testid="seller-delivery-lines"
+                  >
+                    {sellerGroups.map((g, i) => (
+                      <li key={g.seller_id ?? i} className="flex justify-between gap-x-3">
+                        <span>
+                          {deliveryLineLabel(g)}
+                          {g.seller_name && ` · ${g.seller_name}`}
+                          {!!g.lead_days && (
+                            <span className="text-ui-fg-muted"> · tahmini teslim {g.lead_days} gün</span>
+                          )}
+                        </span>
+                        <span>
+                          {g.free || g.fee === 0
+                            ? "Ücretsiz"
+                            : convertToLocale({ amount: g.fee, currency_code: cart?.currency_code })}
+                        </span>
+                      </li>
+                    ))}
+                    {!allSeller && (
+                      <li className="text-ui-fg-muted">
+                        Seçeneğin ücreti kargo ve mağaza teslimatının toplamıdır.
+                      </li>
+                    )}
+                  </ul>
+                )}
               </div>
             </div>
           </div>
@@ -409,7 +466,7 @@ const Shipping: React.FC<ShippingProps> = ({
               className="mt"
               onClick={handleSubmit}
               isLoading={isLoading}
-              disabled={!cart.shipping_methods?.[0]}
+              disabled={!cart.shipping_methods?.[0] || blocked}
               data-testid="submit-delivery-option-button"
             >
               Ödemeye devam et
@@ -418,18 +475,19 @@ const Shipping: React.FC<ShippingProps> = ({
         </>
       ) : (
         <div>
+          {blocked && cart?.shipping_address?.address_1 && (
+            <div className="mb-4">
+              <DeliveryQuoteNotice quote={shippingQuote} context="checkout" />
+            </div>
+          )}
           <div className="text-small-regular">
-            {cart && (cart.shipping_methods?.length ?? 0) > 0 && (
+            {cart && !blocked && (cart.shipping_methods?.length ?? 0) > 0 && (
               <div className="flex flex-col w-1/3">
                 <Text className="txt-medium-plus text-ui-fg-base mb-1">
                   Yöntem
                 </Text>
                 <Text className="txt-medium text-ui-fg-subtle">
-                  {cart.shipping_methods!.at(-1)!.name === "Standart Kargo"
-                    ? "Yurtiçi Kargo (2-3 İş Günü)"
-                    : cart.shipping_methods!.at(-1)!.name === "Hızlı Kargo"
-                    ? "MNG Kargo (1 İş Günü)"
-                    : cart.shipping_methods!.at(-1)!.name}{" "}
+                  {label.short}{" "}
                   {convertToLocale({
                     amount: cart.shipping_methods!.at(-1)!.amount!,
                     currency_code: cart?.currency_code,

@@ -15,17 +15,12 @@ import DealerMenu from "@modules/layout/components/dealer-menu"
 import LocaleSelect from "@modules/layout/components/locale-select"
 import { accountLinkLabelKey } from "./account-label"
 
-export default async function Nav({ countryCode }: { countryCode: string }) {
+export default async function Nav() {
   const [regions, customer, t] = await Promise.all([
     listRegions().then((regions: StoreRegion[]) => regions),
     retrieveCustomer().catch(() => null),
     getTranslations("nav"),
   ])
-
-  // Aktif ülkenin region_id'si — arama açılır listesinde doğru fiyat (calculated_price) için.
-  const region = regions?.find((r) =>
-    r.countries?.some((c) => c.iso_2 === countryCode)
-  )
 
   // Hesap bağlantısı oturum açıkken "Hesabım", değilken "Giriş Yap".
   const accountLabel = t(accountLinkLabelKey(!!customer))

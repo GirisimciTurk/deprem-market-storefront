@@ -26,7 +26,7 @@ export default async function ShowcaseSections({
 
   const { response } = await listProducts({
     countryCode,
-    queryParams: { limit: 100 } as any,
+    queryParams: { limit: 100 },
   })
   const products = response.products
   if (!products.length) return null

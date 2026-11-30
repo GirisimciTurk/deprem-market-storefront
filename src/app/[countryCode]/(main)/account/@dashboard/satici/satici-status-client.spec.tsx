@@ -6,7 +6,7 @@ import SaticiStatusClient from "./satici-status-client"
 // LocalizedClientLink yalnız "başvuru yok" (boş durum) dalında kullanılıyor; burada
 // dolu başvuru render ediyoruz ama import yan etkisi olmasın diye sade bir <a> ile mock'la.
 vi.mock("@modules/common/components/localized-client-link", () => ({
-  default: ({ href, children }: any) => <a href={href}>{children}</a>,
+  default: ({ href, children }: { href: string; children: React.ReactNode }) => <a href={href}>{children}</a>,
 }))
 
 const baseApp = {

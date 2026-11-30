@@ -14,7 +14,7 @@ export const retrieveVariant = async (variant_id: string): Promise<StoreVariant 
       const product = data[0] ? toProduct(data[0]) : null
       const variant = (product?.variants ?? []).find((v) => v.id === variant_id)
 
-      return variant ? ({ ...variant, product, images: product?.images ?? [] } as any) : null
+      return variant ? { ...variant, product, images: product?.images ?? [] } : null
     })
     .catch(() => null)
 }

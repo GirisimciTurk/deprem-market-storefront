@@ -15,6 +15,14 @@ import StockAlertButton from "@modules/products/components/stock-alert-button"
 // Dürüstlük/mevzuat gereği kaldırıldı — artık yalnız GERÇEK veri (ürün metadata
 // rating'i, gerçek stok, gerçek satıcı puanı) gösterilir.
 
+/** Kart rozetlerinin okuduğu, isteğe bağlı ürün metadata alanları. */
+type CardMetadata = {
+  rank?: string | number
+  rank_category?: string
+  rating?: number | string
+  review_count?: number | string
+}
+
 const renderStars = (rating: number) => {
   const roundedRating = Math.round(rating)
   return (
@@ -64,17 +72,18 @@ export default function ProductPreview({
   const hasFreeShipping = (product.metadata as Record<string, unknown>)?.free_shipping === true
 
   // Yalnız GERÇEK metadata varsa rank/rating göster (uydurma fallback YOK).
-  const rankInfo = (product.metadata as any)?.rank
+  const meta = product.metadata as CardMetadata | null | undefined
+  const rankInfo = meta?.rank
     ? {
-        rank: (product.metadata as any).rank,
-        category: (product.metadata as any).rank_category || "Kategori",
+        rank: meta.rank,
+        category: meta.rank_category || "Kategori",
       }
     : null
 
-  const ratingInfo = (product.metadata as any)?.rating
+  const ratingInfo = meta?.rating
     ? {
-        rating: Number((product.metadata as any).rating),
-        count: Number((product.metadata as any).review_count || 0),
+        rating: Number(meta.rating),
+        count: Number(meta.review_count || 0),
       }
     : null
 
@@ -177,7 +186,7 @@ export default function ProductPreview({
             baloncuğu kırpılmasın diye), uzun satıcı adı kart dışına taşmasın. */}
         <div className="flex min-w-0 items-center gap-x-1 flex-wrap">
           {(() => {
-            const s = (product as any).seller
+            const s = product.seller
             const name = s?.name ?? "depremTek Market"
             return s?.handle ? (
               <LocalizedClientLink
@@ -193,9 +202,9 @@ export default function ProductPreview({
             )
           })()}
           {/* Onay işareti yalnız "Güvenilir Mağaza" rozetli mağazada (dtm). */}
-          {(product as any).seller?.trusted && <TrustedBadge />}
+          {product.seller?.trusted && <TrustedBadge />}
           {(() => {
-            const s = (product as any).seller
+            const s = product.seller
             const count = s?.rating_count ?? 0
             if (!s || count <= 0) return null
             const avg = Math.round(((s.rating_sum ?? 0) / count) * 10) / 10
@@ -219,21 +228,9 @@ export default function ProductPreview({
             </div>
           )}
 
-          {/* Delivery Badge */}
-          <div className="flex items-center gap-x-1 text-[10px] sm:text-[11px] font-bold text-emerald-600 mt-0.5">
-            <svg
-              className="w-3 h-3 text-emerald-500 fill-none stroke-current"
-              strokeWidth="2.5"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M8.25 18.75a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 01-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h1.125c.621 0 1.129-.504 1.09-1.124l-.208-3.02a2.25 2.25 0 00-1.022-1.656l-3.5-2.282a2.25 2.25 0 00-1.402-.491H12v-2.25A2.25 2.25 0 009.75 3.5h-3a2.25 2.25 0 00-2.25 2.25v11.25m18 0V12m-9-6.75h1.5m-1.5 3h1.5m-1.5 3h3.75"
-              />
-            </svg>
-            <span>Hızlı Teslimat</span>
-          </div>
+          {/* "Hızlı Teslimat" rozeti kaldırıldı: hiçbir veriye dayanmıyordu ve
+              stokta olmayan ürünlerde bile görünüyordu. Teslimat bilgisi ürün
+              sayfasında satıcının verisinden gösterilir. */}
         </LocalizedClientLink>
 
         {/* Price & Add to Cart Area */}

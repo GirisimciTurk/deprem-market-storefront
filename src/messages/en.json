@@ -32,7 +32,7 @@
     "affiliateLabel": "An Affiliate of the Girişimci Türk Ecosystem",
     "affiliateNote": "depremTek Market is the official e-commerce affiliate of the Earthquake Technologies project under Girişimci Türk, turning engineering solutions into accessible disaster-preparedness products for everyone.",
     "paymentMethods": "Payment Methods",
-    "securePayment": "Secure payment with 256-bit SSL",
+    "securePayment": "Secure payment with iyzico",
     "etbisLabel": "ETBİS Registered Business"
   },
   "sideMenu": {
@@ -64,8 +64,8 @@
     "subheading": "Being ready save lives. Our products are engineered and selected for the extreme environments of emergency situations.",
     "card1Title": "Engineering & Safety",
     "card1Desc": "Products vetted by Earthquake Technologies engineers for structural and life safety standards.",
-    "card2Title": "Fast Prep & Dispatch",
-    "card2Desc": "For immediate readiness, your orders are packed securely and dispatched within 24-48 hours.",
+    "card2Title": "Careful Packing & Dispatch",
+    "card2Desc": "Your orders are carefully packed and shipped by the seller; the estimated time is shown on the product page.",
     "card3Title": "Certified Standards",
     "card3Desc": "Equipment that complies with disaster relief regulations and has passed rigorous stress tests.",
     "card4Title": "Corporate Support",
@@ -115,6 +115,10 @@
     "experts": "Experts & Services",
     "findEngineer": "Find a Civil Engineer",
     "expertSignIn": "Expert Sign In",
+    "vendorSignIn": "Seller Sign In",
+    "vendorSignInDesc": "Manage your store, products and orders",
+    "marketerSignIn": "Marketer Sign In",
+    "marketerSignInDesc": "Your invite links, stores and earnings",
     "findEngineerDesc": "Search by province and specialization",
     "carbonFiber": "Carbon Fiber Retrofit",
     "join": "Join the Platform",
@@ -210,9 +214,11 @@
   },
   "cookieConsent": {
     "title": "Cookie Settings",
-    "description": "We use cookies to improve your user experience and service quality. For details, view our <cookieLink>Cookie Policy</cookieLink> and <kvkkLink>KVKK Statement</kvkkLink>.",
+    "description": "Essential cookies are used to run the site. Analytics cookies (Google Analytics) are enabled only if you accept them; you can change your choice at any time via the “Cookie preferences” link at the bottom of the page. For details, view our <cookieLink>Cookie Policy</cookieLink> and <kvkkLink>KVKK Statement</kvkkLink>.",
     "decline": "Decline",
-    "accept": "Accept All"
+    "accept": "Accept",
+    "currentAccepted": "Current choice: analytics cookies accepted.",
+    "currentDeclined": "Current choice: analytics cookies declined."
   },
   "billingAddress": {
     "invoiceType": "Invoice Type",

@@ -16,7 +16,7 @@ const SHOPPING_FAQS: FaqItem[] = [
   {
     question: "Kargom ne zaman kargolanır ve ne kadar sürede elime ulaşır?",
     answer:
-      "Hafta içi saat 15:00'e kadar verilen tüm siparişler aynı gün kargoya verilmektedir. İstanbul ve çevre illere teslimat genellikle 1-2 iş günü sürerken, diğer şehirlere teslimat 2-3 iş günü içerisinde gerçekleşmektedir.",
+      "Siparişler, ürünü satan mağaza tarafından hazırlanıp kargoya verilir; bazı mağazalar belirli illere kendi araçlarıyla teslim eder. Tahmini hazırlık ve teslim süresi ürün sayfasında belirtilir. Siparişiniz kargoya verildiğinde takip bilgisi hesabınızdaki Siparişlerim sayfasında görünür.",
   },
   {
     question:
@@ -28,17 +28,17 @@ const SHOPPING_FAQS: FaqItem[] = [
     question:
       "Ürünlerinizin kalitesi ve sertifikaları hakkında bilgi alabilir miyim?",
     answer:
-      "depremTek Market olarak satışa sunduğumuz tüm ilk yardım malzemeleri T.C. Sağlık Bakanlığı onaylıdır. Çantalarımız su geçirmez, yüksek mukavemetli yırtılmaz kumaşlardan üretilmekte olup; fener, düdük, radyo ve benzeri mekanik/teknolojik ürünlerimiz kalite sertifikalarına sahiptir.",
+      "depremTek Market bir pazaryeridir; ürünler ilgili mevzuata uygun olarak satıcılar tarafından sunulur. Satıcının ürüne eklediği sertifika ve belge bilgileri ürün sayfasında gösterilir. Bir ürünün belgeleri hakkında ayrıntı almak için ürün sayfasındaki soru-cevap bölümünden satıcıya sorabilirsiniz.",
   },
   {
     question: "İptal, iade ve değişim süreçleri nasıl işlemektedir?",
     answer:
-      "Tüketici Kanunu gereği satın aldığınız ürünü teslim aldığınız tarihten itibaren 14 gün içerisinde herhangi bir gerekçe göstermeksizin iade edebilir veya değiştirebilirsiniz. İade edilecek ürünün kullanılmamış, kutusunun ve koruyucu ambalajlarının zarar görmemiş olması gerekmektedir.",
+      "Tüketici Kanunu gereği satın aldığınız ürünü teslim aldığınız tarihten itibaren 14 gün içerisinde herhangi bir gerekçe göstermeksizin cayma hakkınızı kullanarak iade edebilirsiniz. Ürünün niteliğine ve olağan kullanımına aykırı kullanımdan kaynaklanan değişiklik ve bozulmalardan alıcı sorumludur. Teslimattan sonra koruyucu ambalajı açılmış hijyen ürünleri ve kişiye özel hazırlanan ürünler gibi Mesafeli Sözleşmeler Yönetmeliği md. 15'teki istisnalarda cayma hakkı kullanılamaz. Ayıplı ürünlerde değişim, onarım, bedel iadesi veya indirim haklarınız saklıdır.",
   },
   {
     question: "Hangi ödeme yöntemlerini destekliyorsunuz?",
     answer:
-      "E-ticaret platformumuz üzerinden tüm bankaların kredi ve banka kartları ile 3D Secure güvenli ödeme altyapısıyla alışveriş yapabilirsiniz. Ayrıca alışverişlerinizde peşin fiyatına taksit veya havale/EFT seçeneklerimiz de mevcuttur.",
+      "Ödemelerinizi kredi kartı veya banka kartıyla, iyzico güvenli ödeme altyapısı üzerinden yapabilirsiniz; kart bilgilerinizi iyzico'nun ödeme sayfasında girer, 3D Secure ile doğrularsınız. Kartınıza uygun taksit seçenekleri iyzico'nun ödeme sayfasında gösterilir; taksitli ödemede bir vade farkı varsa tutarı da orada görünür. Havale/EFT ile ödeme şu an sunulmamaktadır.",
   },
 ]
 
@@ -47,17 +47,17 @@ const EXPERT_FAQS: FaqItem[] = [
   {
     question: "İnşaat mühendisi olarak platforma nasıl katılırım?",
     answer:
-      "“Uzman Ol” sayfasındaki ön kayıt formunu doldurmanız yeterli. Uzmanlık alanlarınızı, hizmet bölgenizi ve iletişim bilgilerinizi belirtirsiniz. Bu, doğrulanmış uzman dizinimize ilk adımdır; ücretsiz ve taahhütsüzdür.",
+      "“Uzman Ol” sayfasındaki ön kayıt formunu doldurmanız yeterli. Uzmanlık alanlarınızı, hizmet bölgenizi ve iletişim bilgilerinizi belirtirsiniz. Bu, uzman dizinimize ilk adımdır; ücretsiz ve taahhütsüzdür.",
   },
   {
-    question: "Profilim doğrulama olmadan yayınlanır mı?",
+    question: "Profilim nasıl yayınlanır ve nasıl doğrulanır?",
     answer:
-      "Hayır. Süreç şöyle işler: Ön Kayıt → Belge (diploma, oda/İMO kaydı, ilgili lisanslar) → İnceleme (ekibimizce elle) → Onay → Yayın. Bir profil onaylanana kadar halka GÖRÜNMEZ. Tek bir eksik/sahte profil tüm dizinin güvenini bozacağı için doğrulama platformun kalbidir.",
+      "Profilinizdeki bilgiler sizin beyanınızdır. Yayınla dediğinizde kartınız otomatik olarak kontrol edilir (reklam, uygunsuz içerik, konu dışı kart gibi); uygun bulunan kart dizinde görünür, kontrol emin olamazsa ekibimizin incelemesine gider. Diploma, oda (İMO) kaydı ve ilgili belgelerinizi ekibimize ilettiğinizde elle incelenir; uygun bulunursa profilinize “Doğrulanmış” rozeti eklenir.",
   },
   {
     question: "Hangi uzmanlık alanları var, birden fazla seçebilir miyim?",
     answer:
-      "Sabit bir listeden seçersiniz (serbest metin yok, filtreler bozulmasın diye): Bina Risk & Hasar Tespiti, Güçlendirme (Retrofit), Statik/Betonarme Proje, Zemin Etüdü & Geoteknik, Yapı Denetimi, Kentsel Dönüşüm Danışmanlığı ve Deprem Performans Analizi. Birden fazla alan seçebilirsiniz; her uzmanlık ayrı ayrı doğrulanır.",
+      "Sabit bir listeden seçersiniz (serbest metin yok, filtreler bozulmasın diye): Bina Risk & Hasar Tespiti, Güçlendirme (Retrofit), Statik/Betonarme Proje, Zemin Etüdü & Geoteknik, Yapı Denetimi, Kentsel Dönüşüm Danışmanlığı ve Deprem Performans Analizi. Birden fazla alan seçebilirsiniz.",
   },
   {
     question: "Hizmet bölgemi nasıl belirlerim?",
@@ -72,36 +72,7 @@ const EXPERT_FAQS: FaqItem[] = [
   {
     question: "Müşteriyle iletişim nasıl olacak, telefonum herkese mi açık?",
     answer:
-      "Başlangıçta dizin “pasif” çalışır: vatandaş sizi il/ilçe ve uzmanlık filtreleriyle bulur ve belirttiğiniz kanaldan ulaşır. İlerleyen aşamada, telefonunuzu gizli tutabileceğiniz ve taleplerin gelen kutunuza düştüğü bir “talep bırak” formu da eklenecektir.",
-  },
-]
-
-// 3) Uygulayıcı (Yüklenici) Olmak — fiziki inşaat/güçlendirme uygulaması
-const IMPLEMENTER_FAQS: FaqItem[] = [
-  {
-    question: "Mühendis ile uygulayıcı arasındaki fark nedir?",
-    answer:
-      "İnşaat mühendisi “beyin”dir: binayı değerlendirir, risk tespiti yapar ve güçlendirme/statik projeyi tasarlar. Uygulayıcı/yüklenici ise “eller”dir: bu projeyi sahada fiziken hayata geçirir (güçlendirme uygulaması, çelik/karbon fiber işçiliği, inşaat, temel-perde vb.). Platform ikisini de ayrı ayrı doğrulanmış dizinlerde buluşturur.",
-  },
-  {
-    question: "Uygulayıcı olarak nasıl katılırım?",
-    answer:
-      "“Uygulayıcı Ol” sayfasındaki ön kayıt formunu doldurmanız yeterli. Uygulama alanlarınızı, hizmet bölgenizi ve iletişim bilgilerinizi belirtirsiniz. Ön kayıt ücretsiz ve taahhütsüzdür.",
-  },
-  {
-    question: "Profilim doğrulama olmadan yayınlanır mı?",
-    answer:
-      "Hayır. Süreç: Ön Kayıt → Belge (yetki belgesi, vergi mükellefiyeti, iş referansları) → İnceleme → Onay → Yayın. Onaylanmadan profiliniz halka görünmez; ehliyetsiz/merdiven altı firmalar dizinde yer alamaz.",
-  },
-  {
-    question: "Hangi uygulama alanları var?",
-    answer:
-      "Güçlendirme Uygulaması (Retrofit), Karbon Fiber/FRP, Çelik Güçlendirme, Temel & Perde/Mantolama, İnşaat/Kaba Yapım, Zemin İyileştirme, Yıkım & Hafriyat, Tadilat & Onarım. Birden fazla alan seçebilirsiniz; her biri ayrı doğrulanır.",
-  },
-  {
-    question: "Ürün de satabilir miyim?",
-    answer:
-      "Bu dizin hizmet/uygulama içindir; ürün satışı platformda depremTek Market mağazası üzerinden yürür. Siz fiziki uygulama (işçilik/proje) tarafında yer alırsınız.",
+      "Vatandaş sizi il/ilçe ve uzmanlık filtreleriyle bulur ve belirttiğiniz kanaldan (telefon, WhatsApp, e-posta) ulaşır. İsterseniz iletişim bilgilerinizi gizleyip yalnız “Talep Bırak” formuyla talep alabilirsiniz; talepler panelinize ve e-postanıza düşer.",
   },
 ]
 
@@ -209,7 +180,7 @@ export default async function SikcaSorulanSorularPage() {
       <div id="uzman" className="scroll-mt-24">
         <FaqSection
           title="Uzman (Mühendis) Olmak"
-          description="Doğrulanmış uzman dizinine katılım, belge doğrulama ve üyelik süreci."
+          description="Uzman dizinine katılım, profil kontrolü, “Doğrulanmış” rozeti ve üyelik süreci."
           items={EXPERT_FAQS}
           cta={{ href: "/uzman-ol", label: "Uzman Ön Kaydı Yap" }}
         />

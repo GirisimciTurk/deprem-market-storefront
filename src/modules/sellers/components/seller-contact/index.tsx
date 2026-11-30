@@ -3,6 +3,7 @@
 import React, { useState } from "react"
 import { startConversation } from "@lib/data/messages"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
+import KvkkNotice from "@modules/common/components/kvkk-notice"
 
 type SellerContactProps = {
   sellerHandle: string
@@ -153,6 +154,7 @@ export default function SellerContact({ sellerHandle }: SellerContactProps) {
               {submitting ? "Gönderiliyor..." : "Gönder"}
             </button>
           </div>
+          <KvkkNotice />
         </form>
       ) : null}
     </div>

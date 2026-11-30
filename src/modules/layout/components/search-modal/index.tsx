@@ -29,7 +29,6 @@ export default function SearchModal() {
 
   // Extract countryCode from pathname
   const countryCode = pathname?.split("/")?.[1] || "tr"
-  const isTr = countryCode === "tr"
 
   // Ctrl+K / Cmd+K → çubuğa odaklan (artık modal açmaz)
   useEffect(() => {

@@ -7,7 +7,7 @@ import ProductTemplate from "@modules/products/templates"
 import { StoreProduct } from "types/store"
 import ProductJsonLd, { BreadcrumbJsonLd } from "@modules/common/components/json-ld"
 import { listProductReviews } from "@lib/data/reviews"
-import { seoAlternates } from "@lib/util/seo"
+import { productMetaDescription, seoAlternates } from "@lib/util/seo"
 
 type Props = {
   params: Promise<{ countryCode: string; handle: string }>
@@ -60,7 +60,8 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   const t = await getTranslations("metadata")
   // Kök düzenin şablonu ("%s | depremTek Market") markayı <title>'a kendisi
   // ekler; openGraph başlığı şablondan geçmez, markayı kendisi taşır.
-  const description = t("productDescription", { title: product.title })
+  // Ürün açıklamasından ~155 karakter; açıklama yoksa "Ürün – Kategori".
+  const description = productMetaDescription(product, t("siteName"))
 
   return {
     title: product.title,

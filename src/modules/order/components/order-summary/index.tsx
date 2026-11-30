@@ -43,13 +43,13 @@ const OrderSummary = ({ order }: OrderSummaryProps) => {
             <span>{getAmount(order.shipping_total)}</span>
           </div>
           <div className="flex items-center justify-between">
-            <span>Vergiler</span>
+            <span>KDV</span>
             <span>{getAmount(order.tax_total)}</span>
           </div>
         </div>
         <div className="h-px w-full border-b border-gray-200 border-dashed my-4" />
         <div className="flex items-center justify-between text-base-regular text-ui-fg-base mb-2">
-          <span>Toplam</span>
+          <span>Toplam (KDV dahil)</span>
           <span>{getAmount(order.total)}</span>
         </div>
       </div>

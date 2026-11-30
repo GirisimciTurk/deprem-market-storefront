@@ -77,7 +77,7 @@ export async function askAssistant(input: {
         path: input.path ?? "",
       },
     })
-  } catch (e) {
+  } catch {
     return {
       ...base,
       reply: "Şu an sana ulaşamadım, az sonra tekrar dener misin? Bu sırada mağazaya göz atabilirsin.",

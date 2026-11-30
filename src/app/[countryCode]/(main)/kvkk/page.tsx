@@ -10,11 +10,7 @@ export async function generateMetadata(): Promise<Metadata> {
   }
 }
 
-export default async function KVKKPage(props: {
-  params: Promise<{ countryCode: string }>
-}) {
-  const params = await props.params
-  const { countryCode } = params
+export default async function KVKKPage() {
   const isTr = (await getLocale()) === "tr"
 
   if (!isTr) {
@@ -61,6 +57,11 @@ export default async function KVKKPage(props: {
           <p>
             6698 sayılı Kişisel Verilerin Korunması Kanunu (&ldquo;KVKK&rdquo;) uyarınca, kişisel verileriniz veri sorumlusu sıfatıyla <strong>DEV YAPIMCILIK YAYINCILIK SAN. TİC. LTD. ŞTİ.</strong> (&ldquo;depremTek Market&rdquo; veya &ldquo;Şirket&rdquo;) tarafından aşağıda açıklanan kapsamda işlenebilecektir.
           </p>
+          <ul className="mt-3 space-y-1 text-sm">
+            <li><strong>Adres:</strong> Karşıyaka Mahallesi 612 Cadde No:50, 06830 Gölbaşı/Ankara</li>
+            <li><strong>E-posta:</strong> bilgi@girisimciturk.com</li>
+            <li><strong>Telefon:</strong> +90 850 241 70 00</li>
+          </ul>
         </section>
 
         <section>

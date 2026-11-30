@@ -18,11 +18,19 @@ export type ProductCertification = {
   document_url?: string | null
 }
 
+/** metadata'daki ham kayıt: alanların türü güvence altında değil, aşağıda denetlenir. */
+type RawCertification = {
+  label?: unknown
+  authority?: unknown
+  verified?: unknown
+  document_url?: unknown
+} | null
+
 function parseCertifications(product: StoreProduct): ProductCertification[] {
-  const raw = (product.metadata as any)?.certifications
+  const raw = product.metadata?.certifications
   if (!Array.isArray(raw)) return []
-  return raw
-    .map((c: any): ProductCertification | null => {
+  return (raw as RawCertification[])
+    .map((c): ProductCertification | null => {
       const label = typeof c?.label === "string" ? c.label.trim() : ""
       if (!label) return null
       return {

@@ -10,6 +10,7 @@ import HeroSlider from "@modules/home/components/hero-slider"
 import { isShowcaseKey } from "@lib/showcase"
 import { listCategories } from "@lib/data/categories"
 import { listProducts } from "@lib/data/products"
+import { seoAlternates } from "@lib/util/seo"
 
 /** Ana sayfaya kategori seçmeden gelindiğinde seçili gelecek kategori (handle). */
 const DEFAULT_CATEGORY_HANDLE = "karbon-fiber"
@@ -19,6 +20,9 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: t("homeTitle"),
     description: t("homeDescription"),
+    // Ana sayfa canonical'ı birincil bölgeye sabit (/tr); ?categoryId gibi
+    // süzgeçli görünümler de ana sayfaya işaret eder.
+    alternates: seoAlternates("/"),
   }
 }
 

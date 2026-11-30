@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useEffect, useMemo } from "react"
+import Image from "next/image"
 import { listProductReviews } from "@lib/data/reviews"
 import { type Review } from "./review-utils"
 import RatingStats from "./rating-stats"
@@ -109,10 +110,16 @@ export default function ProductReviews({ productHandle, isLoggedIn }: ProductRev
             >
               ✕
             </button>
-            <img
+            {/* Yorum fotoğrafının adresi gobit'ten olduğu gibi gelir (host garanti
+                değil): optimizasyon yok, boyut doğal oranından (h-auto). */}
+            <Image
               src={lightboxImage}
               alt="Müşteri Değerlendirme Fotoğrafı"
-              className="object-contain max-h-[80vh] w-full"
+              width={0}
+              height={0}
+              unoptimized
+              loading="eager"
+              className="object-contain max-h-[80vh] w-full h-auto"
             />
           </div>
         </div>
@@ -148,9 +155,13 @@ export default function ProductReviews({ productHandle, isLoggedIn }: ProductRev
                 className="w-16 h-16 sm:w-20 sm:h-20 rounded-lg overflow-hidden border border-gray-200 cursor-pointer flex-shrink-0 hover:border-brand-500 hover:scale-105 transition-all duration-200 shadow-2xs"
                 onClick={() => setLightboxImage(photo.url)}
               >
-                <img
+                <Image
                   src={photo.url}
                   alt={`Review by ${photo.reviewer}`}
+                  width={80}
+                  height={80}
+                  unoptimized
+                  loading="eager"
                   className="w-full h-full object-cover"
                 />
               </div>

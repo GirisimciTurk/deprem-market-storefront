@@ -54,7 +54,7 @@ export async function submitProductQuestion(input: {
       body: { customer_name: input.name, customer_email: input.email ?? "", question: input.question },
     })
     return { success: true, error: null }
-  } catch (e: any) {
-    return { success: false, error: e?.message || String(e) }
+  } catch (e) {
+    return { success: false, error: (e as Error | undefined)?.message || String(e) }
   }
 }

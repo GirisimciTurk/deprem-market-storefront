@@ -90,7 +90,8 @@ export default function HeroSlider({
     if (startX == null) return
     const dx = (e.changedTouches[0]?.clientX ?? startX) - startX
     if (Math.abs(dx) < SWIPE_THRESHOLD) return
-    dx < 0 ? next() : prev()
+    if (dx < 0) next()
+    else prev()
   }
 
   if (!count) return null

@@ -8,6 +8,7 @@ import ErrorMessage from "@modules/checkout/components/error-message"
 import { SubmitButton } from "@modules/checkout/components/submit-button"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import { signup } from "@lib/data/customer"
+import KvkkNotice from "@modules/common/components/kvkk-notice"
 
 type Props = {
   setCurrentView: (view: LOGIN_VIEW) => void
@@ -92,6 +93,7 @@ const Register = ({ setCurrentView }: Props) => {
           </LocalizedClientLink>{" "}
           kabul etmiş olursunuz.
         </span>
+        <KvkkNotice className="text-center mt-2" />
         <SubmitButton className="w-full mt-6" data-testid="register-button">
           Üye Ol
         </SubmitButton>

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest"
-import { fulfillmentStatusOf, paymentStatusOf, toShippingAddress } from "./order"
+import { fulfillmentStatusOf, paymentStatusOf, toBillingAddress, toShippingAddress } from "./order"
 
 describe("gobit siparişinin vitrin parçaları", () => {
   it("gönderim durumu dtm aşamasından; iptal önce gelir", () => {
@@ -52,5 +52,38 @@ describe("gobit siparişinin vitrin parçaları", () => {
     expect(toShippingAddress(undefined)).toBeNull()
     expect(toShippingAddress(null)).toBeNull()
     expect(toShippingAddress({ first_name: "", city: "" })).toBeNull()
+  })
+})
+
+describe("toBillingAddress", () => {
+  it("takipte fatura adresi yoksa null", () => {
+    expect(toBillingAddress(null)).toBeNull()
+    expect(toBillingAddress({})).toBeNull()
+  })
+
+  it("fatura adresini metadata'sıyla, ülke kodu küçük harfle alır", () => {
+    expect(
+      toBillingAddress({
+        billing_address: {
+          first_name: "Deniz",
+          city: "Ankara",
+          province: "Çankaya",
+          country_code: "TR",
+          metadata: { invoice_type: "corporate", vkn: "1234567890" },
+        },
+      })
+    ).toMatchObject({
+      first_name: "Deniz",
+      city: "Ankara",
+      province: "Çankaya",
+      country_code: "tr",
+      metadata: { invoice_type: "corporate", vkn: "1234567890" },
+    })
+  })
+
+  it("yalnız fatura bilgisi verilirse metadata'ya çevirir", () => {
+    expect(toBillingAddress({ invoice: { invoice_type: "individual", tckn: "10000000146" } })).toEqual({
+      metadata: { invoice_type: "individual", tckn: "10000000146" },
+    })
   })
 })

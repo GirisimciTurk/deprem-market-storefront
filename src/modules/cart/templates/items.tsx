@@ -14,8 +14,8 @@ type CartLineItem = NonNullable<StoreCart["items"]>[number]
 
 type SellerInfo = { id: string; name: string; handle?: string }
 
-const getSeller = (item: CartLineItem): SellerInfo | undefined =>
-  (item.product as any)?.seller
+const getSeller = (item: CartLineItem): SellerInfo | null | undefined =>
+  item.product?.seller
 
 const ItemsTemplate = ({ cart }: ItemsTemplateProps) => {
   const items = cart?.items
@@ -28,7 +28,7 @@ const ItemsTemplate = ({ cart }: ItemsTemplateProps) => {
 
   // Satıcıya göre grupla (satıcısı olmayanlar tek bir "diğer" grubuna düşer).
   // Grup sırası, ilk görülen ürünün sıralamasını korur.
-  const groups: { seller?: SellerInfo; items: CartLineItem[] }[] = []
+  const groups: { seller?: SellerInfo | null; items: CartLineItem[] }[] = []
   if (sortedItems) {
     const indexByKey = new Map<string, number>()
     for (const item of sortedItems) {

@@ -1,22 +1,29 @@
 "use client"
 
 import { isManual } from "@lib/constants"
-import { openPaytrPayment, placeOrder } from "@lib/data/cart"
+import { openIyzicoPayment, placeOrder } from "@lib/data/cart"
 import { StoreCart } from "types/store"
+import type { AcceptedHashes } from "@lib/util/agreements"
 import { Button } from "@modules/common/components/ui"
-import React, { useEffect, useState } from "react"
+import React, { useState } from "react"
 import ErrorMessage from "../error-message"
 
 type PaymentButtonProps = {
   cart: StoreCart
   "data-testid": string
   disabled?: boolean
+  /** Gösterilen ve onaylanan belgelerin özetleri; ödeme açılmadan önce kaydedilir. */
+  accepted?: AcceptedHashes | null
+  /** Sepet gösterildikten sonra değişti (409): belgeler yeniden okunup gösterilmeli. */
+  onAgreementsChanged?: (message: string) => void
 }
 
 const PaymentButton: React.FC<PaymentButtonProps> = ({
   cart,
   "data-testid": dataTestId,
   disabled = false,
+  accepted = null,
+  onAgreementsChanged,
 }) => {
   const notReady =
     !cart ||
@@ -30,13 +37,20 @@ const PaymentButton: React.FC<PaymentButtonProps> = ({
   switch (true) {
     case isManual(paymentSession?.provider_id):
       return (
-        <ManualTestPaymentButton notReady={notReady || disabled} data-testid={dataTestId} />
+        <ManualTestPaymentButton
+          notReady={notReady || disabled}
+          accepted={accepted}
+          onAgreementsChanged={onAgreementsChanged}
+          data-testid={dataTestId}
+        />
       )
-    case paymentSession?.provider_id === "paytr":
+    case paymentSession?.provider_id === "iyzico":
       return (
-        <PayTRPaymentButton
+        <IyzicoPaymentButton
           notReady={notReady || disabled}
           cart={cart}
+          accepted={accepted}
+          onAgreementsChanged={onAgreementsChanged}
           data-testid={dataTestId}
         />
       )
@@ -46,92 +60,47 @@ const PaymentButton: React.FC<PaymentButtonProps> = ({
 }
 
 /**
- * PayTR iFrame ödeme: "Siparişi Tamamla" → gobit'te PayTR oturumu açılır, iframe
- * jetonu alınır → PayTR güvenli ödeme iframe'i modal'da açılır. PayTR ödemeyi
- * gobit'e bildirir; iframe sonra ok/fail URL'ine (/tr/odeme/sonuc) yönlenir,
- * o sayfa sepeti tamamlama sırrıyla tamamlayıp siparişe gider (gobit ADR 0438).
+ * iyzico ile ödeme: önce gösterilen belgelerin kabulü kaydedilir, sonra
+ * gobit'te iyzico oturumu açılır ve tarayıcı iyzico'nun ödeme sayfasına tam
+ * sayfa yönlenir (kart, taksit seçenekleri ve 3D Secure orada). iyzico
+ * ödemeyi gobit'e bildirir; gobit tarayıcıyı /odeme/sonuc'a gönderir, o sayfa
+ * siparişi bulup onay sayfasına gider (gobit ADR 0438).
  */
-const PayTRPaymentButton = ({
-  cart: _cart,
+const IyzicoPaymentButton = ({
   notReady,
+  accepted,
+  onAgreementsChanged,
   "data-testid": dataTestId,
 }: {
   cart: StoreCart
   notReady: boolean
+  accepted: AcceptedHashes | null
+  onAgreementsChanged?: (message: string) => void
   "data-testid": string
 }) => {
   const [submitting, setSubmitting] = useState(false)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
-  const [iframeToken, setIframeToken] = useState<string | null>(null)
-
-  // PayTR iframe boy uyarlayıcısını token gelince yükle.
-  useEffect(() => {
-    if (!iframeToken) return
-    const s = document.createElement("script")
-    s.src = "https://www.paytr.com/js/iframeResizer.min.js"
-    s.async = true
-    s.onload = () => {
-      try {
-        ;(window as any).iFrameResize?.({}, "#paytriframe")
-      } catch {
-        /* resizer best-effort */
-      }
-    }
-    document.body.appendChild(s)
-    return () => {
-      try {
-        document.body.removeChild(s)
-      } catch {
-        /* noop */
-      }
-    }
-  }, [iframeToken])
 
   const handleSubmit = async () => {
     setSubmitting(true)
     setErrorMessage(null)
     try {
-      // gobit'te PayTR oturumunu açar (tutar ve adres kesinleşti); iframe jetonu döner.
-      const json = await openPaytrPayment()
-      if (!json.iframe_token) {
-        throw new Error(json.error || "PayTR ödeme başlatılamadı. Lütfen tekrar deneyin.")
+      const json = await openIyzicoPayment(accepted ?? undefined)
+      if (json.agreements_changed && onAgreementsChanged) {
+        // Belgeler yeniden gösterilir; mesaj inceleme adımında yazılır.
+        setSubmitting(false)
+        onAgreementsChanged(json.error || "")
+        return
       }
-      setIframeToken(json.iframe_token)
-    } catch (err: any) {
-      setErrorMessage(err.message || "Bir hata oluştu. Lütfen tekrar deneyin.")
+      if (!json.payment_page_url) {
+        throw new Error(json.error || "Ödeme sayfası açılamadı. Lütfen tekrar deneyin.")
+      }
+      // Yönlenene kadar düğme "yükleniyor" kalır (çift tıklama yeni oturum açmasın).
+      window.location.assign(json.payment_page_url)
+    } catch (err) {
+      setErrorMessage((err instanceof Error && err.message) || "Bir hata oluştu. Lütfen tekrar deneyin.")
       setSubmitting(false)
     }
-  }
-
-  if (iframeToken) {
-    return (
-      <div className="fixed inset-0 z-[100] bg-black/60 flex items-center justify-center p-3 sm:p-4">
-        <div className="bg-white rounded-xl w-full max-w-lg max-h-[92vh] overflow-auto relative shadow-2xl">
-          <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100 sticky top-0 bg-white">
-            <span className="font-semibold text-gray-900">Güvenli Ödeme (PayTR)</span>
-            <button
-              type="button"
-              onClick={() => {
-                setIframeToken(null)
-                setSubmitting(false)
-              }}
-              className="text-gray-400 hover:text-gray-700 text-xl leading-none"
-              aria-label="Kapat"
-            >
-              ×
-            </button>
-          </div>
-          <iframe
-            src={`${process.env.NEXT_PUBLIC_PAYTR_BASE_URL || "https://www.paytr.com"}/odeme/guvenli/${iframeToken}`}
-            id="paytriframe"
-            frameBorder={0}
-            scrolling="yes"
-            style={{ width: "100%", minHeight: 620, border: "none" }}
-            title="PayTR Ödeme"
-          />
-        </div>
-      </div>
-    )
   }
 
   return (
@@ -144,19 +113,37 @@ const PayTRPaymentButton = ({
         className="w-full"
         data-testid={dataTestId}
       >
-        PayTR ile Güvenli Öde
+        Ödemeye geç (iyzico)
       </Button>
-      <ErrorMessage error={errorMessage} data-testid="paytr-payment-error-message" />
+      <p className="text-small-regular text-ui-fg-subtle" data-testid="iyzico-payment-note">
+        Kart bilgilerinizi iyzico&apos;nun güvenli ödeme sayfasında girersiniz; taksit seçenekleri ve 3D Secure
+        doğrulaması orada gösterilir.
+      </p>
+      <ErrorMessage error={errorMessage} data-testid="iyzico-payment-error-message" />
     </>
   )
 }
 
-const ManualTestPaymentButton = ({ notReady }: { notReady: boolean }) => {
+const ManualTestPaymentButton = ({
+  notReady,
+  accepted,
+  onAgreementsChanged,
+}: {
+  notReady: boolean
+  accepted: AcceptedHashes | null
+  onAgreementsChanged?: (message: string) => void
+  "data-testid"?: string
+}) => {
   const [submitting, setSubmitting] = useState(false)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
 
   const onPaymentCompleted = async () => {
-    await placeOrder()
+    await placeOrder(accepted ?? undefined)
+      .then((failed) => {
+        if (!failed) return
+        if (failed.agreements_changed && onAgreementsChanged) onAgreementsChanged(failed.error)
+        else setErrorMessage(failed.error)
+      })
       .catch((err) => {
         setErrorMessage(err.message)
       })

@@ -24,6 +24,39 @@ export type Marketer = {
   rate_bps: number
   link_months: number
   active: boolean
+  /** Satıcı başvuru bağlantısı (STOREFRONT_URL/satici-ol?ref=KOD). */
+  invite_url?: string
+  /** Alıcı (kurumsal müşteri) bağlantısı (STOREFRONT_URL/account?ref=KOD). */
+  buyer_invite_url?: string
+}
+
+export type MarketerMonth = {
+  month: string
+  orders: number
+  commission: number
+  earned: number
+  settled: number
+  gmv: number
+  tier_rate_bps: number
+  seller_earned: number
+  tier_top_up: number
+  buyer_earned: number
+  bonus: number
+}
+
+export type MarketerTier = { min_gmv: number; rate_bps: number }
+
+export type MarketerProgramStatus = {
+  activation_threshold: number
+  activation_bonus: number
+  tiers: MarketerTier[]
+  buyer_rate_bps: number
+  buyer_link_months: number
+  updated_at: string
+  current_month: string
+  current_month_gmv: number
+  current_tier_rate_bps: number
+  next_tier: MarketerTier | null
 }
 
 export type MarketerStatement = {
@@ -31,7 +64,7 @@ export type MarketerStatement = {
   pending: number
   paid: number
   balance: number
-  months: { month: string; orders: number; commission: number; earned: number; settled: number }[]
+  months: MarketerMonth[]
   sellers: {
     seller_id: string
     name: string
@@ -44,6 +77,46 @@ export type MarketerStatement = {
     earned: number
   }[]
   payments: { id: string; amount: number; note: string; created_at: string }[]
+  // Türlere göre (iptaller dışında, kesinleşen ya da bekleyen) toplamlar.
+  seller_earned?: number
+  tier_top_up?: number
+  buyer_earned?: number
+  bonus?: number
+  bonuses?: { seller_id: string; seller_name: string; kind: string; amount: number; earned_at: string }[]
+  buyers?: {
+    label: string
+    source: "account" | "checkout" | "operator"
+    linked_at: string
+    expires_at: string
+    in_force: boolean
+    orders: number
+    earned: number
+  }[]
+  program?: MarketerProgramStatus
+  pending_items?: {
+    display_id: number
+    seller_name: string
+    kind: "seller" | "buyer" | "tier"
+    earned: number
+    eligible_at: string | null
+    stage: "awaiting_delivery" | "return_window"
+    created_at: string
+  }[]
+}
+
+/** Pazarlamacının getirdiği mağazanın (başvuru ya da bağlı satıcı) vardığı adım. */
+export type MarketerFunnelRow = {
+  application_id: string | null
+  seller_id: string | null
+  name: string
+  applied_at: string | null
+  linked_until: string | null
+  stage: string
+  payment_ready: boolean
+  products: number
+  first_sale_at: string | null
+  last_sale_at: string | null
+  sales_30d: number
 }
 
 const AUTH = "/store/v1/dtm/marketer-auth"
@@ -80,6 +153,16 @@ export async function retrieveMarketerStatement(): Promise<{ marketer: Marketer;
     headers,
     cache: "no-store",
   }).catch((e) => {
+    if (e instanceof GobitError && e.status === 401) return null
+    throw e
+  })
+}
+
+/** Oturumdaki pazarlamacının mağaza hunisi; oturum yoksa null. */
+export async function retrieveMarketerFunnel(): Promise<MarketerFunnelRow[] | null> {
+  const headers = await getMarketerHeaders()
+  if (!headers.cookie) return null
+  return gobitData<MarketerFunnelRow[]>("/store/v1/dtm/marketer/funnel", { headers, cache: "no-store" }).catch((e) => {
     if (e instanceof GobitError && e.status === 401) return null
     throw e
   })

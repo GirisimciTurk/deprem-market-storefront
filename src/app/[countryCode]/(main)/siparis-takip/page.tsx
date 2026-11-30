@@ -3,6 +3,7 @@ import { listOrders } from "@lib/data/orders"
 import { getOrderStages, type StoreOrderStage } from "@lib/data/seller-shipments"
 import TrackingClient from "@modules/order-tracking/components/tracking-client"
 import { Metadata } from "next"
+import { StoreOrder } from "types/store"
 import { getTranslations } from "next-intl/server"
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -15,7 +16,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function OrderTrackingPage() {
   const customer = await retrieveCustomer()
-  let orders: any[] = []
+  let orders: StoreOrder[] = []
   let orderStages: Record<string, StoreOrderStage> = {}
 
   if (customer) {

@@ -13,17 +13,20 @@ vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(currentSearch),
 }))
 
+import type { ComponentProps } from "react"
 import RefinementList from "./index"
+
+type Props = Partial<ComponentProps<typeof RefinementList>>
 
 const categories = [
   { id: "cat_1", name: "Deprem Çantası" },
   { id: "cat_2", name: "İlk Yardım", parent_category_id: "cat_1" },
 ]
 
-function setup(props: Record<string, unknown> = {}, search = "") {
+function setup(props: Props = {}, search = "") {
   currentSearch = search
   return render(
-    <RefinementList sortBy="created_at" categories={categories} {...(props as any)} />
+    <RefinementList sortBy="created_at" categories={categories} {...props} />
   )
 }
 
@@ -55,7 +58,7 @@ describe("RefinementList — seçimleri temizleme", () => {
   beforeEach(() => push.mockClear())
   afterEach(cleanup)
 
-  const dolu = {
+  const dolu: Props = {
     sortBy: "price_asc",
     categoryId: "cat_1",
     minPrice: "100",

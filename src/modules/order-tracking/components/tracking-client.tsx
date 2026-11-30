@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useState, useEffect } from "react"
+import React, { useState, useEffect, useCallback } from "react"
 import { trackOrder } from "@lib/data/orders"
 import { convertToLocale } from "@lib/util/money"
 import { getCarrierName, getTrackingUrl } from "@lib/util/cargo"
@@ -12,6 +12,7 @@ import {
   Badge,
 } from "@modules/common/components/ui"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
+import { StoreCustomer, StoreOrder } from "types/store"
 import {
   getFulfillmentLabel,
   getStageLabel,
@@ -21,8 +22,8 @@ import {
 } from "./tracking-utils"
 
 type TrackingClientProps = {
-  customer: any | null
-  initialOrders: any[]
+  customer: StoreCustomer | null
+  initialOrders: StoreOrder[]
   /** Sipariş id → türetilmiş aşama. Sunucuda hazırlanır; eksikse eski etikete düşülür. */
   orderStages?: Record<string, { stage: OrderStage; stage_label: string }>
 }
@@ -39,25 +40,9 @@ export default function TrackingClient({
   const [error, setError] = useState<string | null>(null)
   const [copiedId, setCopiedId] = useState<string | null>(null)
 
-  // Bağlantıdaki sipariş numarası formu doldurur; e-posta adresi URL'ye
-  // yazılmaz (eski bağlantılarda varsa sorgu yapılır).
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search)
-    const qId = (params.get("id") || "").replace(/\D/g, "")
-    const qEmail = params.get("email")
-    if (qId) setDisplayId(qId)
-    if (qId && qEmail) {
-      setEmail(qEmail)
-      handleSearch(null, qId, qEmail)
-    }
-  }, [])
-
-  const handleSearch = async (
-    e: React.FormEvent | null,
-    searchId = displayId,
-    searchEmail = email
-  ) => {
-    if (e) e.preventDefault()
+  // Sorgunun kendisi: yalnız durum ayarlayıcılarını (kararlı) kullanır, bu
+  // yüzden bileşen ömrü boyunca tek bir işlevdir.
+  const search = useCallback(async (searchId: string, searchEmail: string) => {
     if (!searchId || !searchEmail) {
       setError("Lütfen sipariş numarasını ve e-posta adresinizi girin.")
       return
@@ -79,14 +64,36 @@ export default function TrackingClient({
       } else {
         setError(result.error || "Sipariş bulunamadı. Lütfen bilgilerinizi kontrol edin.")
       }
-    } catch (err: any) {
-      setError(err?.message || "Sipariş sorgulanırken bir hata oluştu.")
+    } catch (err) {
+      setError((err as Error | undefined)?.message || "Sipariş sorgulanırken bir hata oluştu.")
     } finally {
       setLoading(false)
     }
+  }, [])
+
+  // Bağlantıdaki sipariş numarası formu doldurur; e-posta adresi URL'ye
+  // yazılmaz (eski bağlantılarda varsa sorgu yapılır).
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    const qId = (params.get("id") || "").replace(/\D/g, "")
+    const qEmail = params.get("email")
+    if (qId) setDisplayId(qId)
+    if (qId && qEmail) {
+      setEmail(qEmail)
+      search(qId, qEmail)
+    }
+  }, [search])
+
+  const handleSearch = (
+    e: React.FormEvent | null,
+    searchId = displayId,
+    searchEmail = email
+  ) => {
+    if (e) e.preventDefault()
+    return search(searchId, searchEmail)
   }
 
-  const handleQuickTrack = (ord: any) => {
+  const handleQuickTrack = (ord: StoreOrder) => {
     setDisplayId(ord.display_id.toString())
     setEmail(ord.email)
     handleSearch(null, ord.display_id.toString(), ord.email)
@@ -680,7 +687,7 @@ export default function TrackingClient({
                           <span className="font-mono font-bold text-gray-700">
                             {convertToLocale({
                               amount: ord.items.reduce(
-                                (acc: number, item: any) =>
+                                (acc: number, item) =>
                                   acc + item.unit_price * item.quantity,
                                 0
                               ),

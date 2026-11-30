@@ -6,6 +6,7 @@ import CountrySelect from "@modules/checkout/components/country-select"
 import Input from "@modules/common/components/input"
 import Select from "@modules/common/components/select"
 import { TR_CITIES_DISTRICTS } from "@lib/util/tr-cities-districts"
+import { isTurkey, normalizeCountryCode } from "@lib/util/country"
 
 type Props = {
   region: StoreRegion
@@ -31,8 +32,8 @@ export default function AddressRegionFields({
   defaultCity,
   defaultProvince,
 }: Props) {
-  const initialCountry =
-    defaultCountryCode || region?.countries?.[0]?.iso_2 || ""
+  // gobit ülke kodunu büyük harfle ("TR") döner; seçenekler küçük harfli.
+  const initialCountry = normalizeCountryCode(defaultCountryCode || region?.countries?.[0]?.iso_2)
 
   // TR için: yalnızca listeyle eşleşen değerleri ön-doldur (yoksa kullanıcı seçsin).
   const trCityValid =
@@ -41,7 +42,7 @@ export default function AddressRegionFields({
     trCityValid && !!defaultProvince &&
     TR_CITIES_DISTRICTS[defaultCity as string]?.includes(defaultProvince as string)
 
-  const isTrInit = initialCountry === "tr"
+  const isTrInit = isTurkey(initialCountry)
 
   const [country, setCountry] = useState(initialCountry)
   const [city, setCity] = useState(
@@ -51,7 +52,7 @@ export default function AddressRegionFields({
     isTrInit ? (trProvinceValid ? (defaultProvince as string) : "") : defaultProvince || ""
   )
 
-  const isTr = country === "tr"
+  const isTr = isTurkey(country)
 
   return (
     <>

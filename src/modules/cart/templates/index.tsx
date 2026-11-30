@@ -4,13 +4,16 @@ import EmptyCartMessage from "../components/empty-cart-message"
 import SignInPrompt from "../components/sign-in-prompt"
 import Divider from "@modules/common/components/divider"
 import { StoreCart, StoreCustomer } from "types/store"
+import type { ShippingQuote } from "@lib/util/free-shipping"
 
 const CartTemplate = ({
   cart,
   customer,
+  shippingQuote = null,
 }: {
   cart: StoreCart | null
   customer: StoreCustomer | null
+  shippingQuote?: ShippingQuote | null
 }) => {
   return (
     <div className="py-12">
@@ -31,7 +34,7 @@ const CartTemplate = ({
                 {cart && cart.region && (
                   <>
                     <div className="bg-white py-6">
-                      <Summary cart={cart} />
+                      <Summary cart={cart} shippingQuote={shippingQuote} />
                     </div>
                   </>
                 )}

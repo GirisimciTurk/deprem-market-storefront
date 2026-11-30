@@ -8,14 +8,12 @@ import CookieConsentTrigger from "@modules/layout/components/cookie-consent-trig
 import LocaleSwitcher from "@modules/layout/components/locale-switcher";
 import TrustBadges from "@modules/layout/components/trust-badges";
 import NewsletterSignup from "@modules/layout/components/newsletter-signup";
-import { getTranslations } from "next-intl/server";
 
 export default async function Footer() {
   const { collections } = await listCollections({
     fields: "*products",
   });
   const productCategories = await listCategories();
-  const t = await getTranslations("footer");
 
   // Footer'da en fazla 5 bağlantı: yalnız üst düzey kategoriler, alt kategoriler yok.
   // listCategories düz liste döndürür (alt kategoriler dahil), o yüzden ÖNCE süzüp
@@ -171,7 +169,7 @@ export default async function Footer() {
             </div>
           </div>
         </div>
-        {/* Ödeme & güven bandı (kart logoları + SSL + ETBİS) */}
+        {/* Ödeme & güven bandı (kart logoları + iyzico ile güvenli ödeme + ETBİS) */}
         <TrustBadges />
         <div className="flex flex-col gap-y-4 md:flex-row w-full mb-8 justify-between items-center text-ui-fg-muted border-t border-ui-border-base pt-6">
           <div className="flex flex-col gap-y-1">
@@ -181,8 +179,9 @@ export default async function Footer() {
             <span className="text-xs text-ui-fg-subtle">
               Bu e-ticaret sitesi bir <strong>DEV YAPIMCILIK YAYINCILIK SAN. TİC. LTD. ŞTİ.</strong> iştirakidir.
             </span>
-            {/* Çerez bağlantıları burada: CookieConsentTrigger sitedeki TEK çerez
-                tercihi giriş noktası, kolon 5'e indirilirken düşürülemezdi. */}
+            {/* Yasal bant: SSS, KVKK, Ön Bilgilendirme ve çerez bağlantıları burada
+                (kolonlar beşer bağlantıyla sınırlı). CookieConsentTrigger sitedeki
+                TEK çerez tercihi giriş noktası. */}
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ui-fg-subtle">
               {/* Hakkımızda burada: Destek kolonu beşe indirilirken düştü ve
                   /hakkimizda sitedeki TEK bağlantısını kaybetti (header, side-menu
@@ -191,6 +190,15 @@ export default async function Footer() {
                   erişilebilirliği geri veriyor. */}
               <LocalizedClientLink href="/hakkimizda" className="hover:text-ui-fg-base">
                 Hakkımızda
+              </LocalizedClientLink>
+              <LocalizedClientLink href="/sikca-sorulan-sorular" className="hover:text-ui-fg-base">
+                Sıkça Sorulan Sorular
+              </LocalizedClientLink>
+              <LocalizedClientLink href="/kvkk" className="hover:text-ui-fg-base">
+                KVKK Aydınlatma Metni
+              </LocalizedClientLink>
+              <LocalizedClientLink href="/on-bilgilendirme-formu" className="hover:text-ui-fg-base">
+                Ön Bilgilendirme Formu
               </LocalizedClientLink>
               <LocalizedClientLink href="/cerez-politikasi" className="hover:text-ui-fg-base">
                 Çerez Politikası

@@ -2,12 +2,14 @@ import "server-only"
 
 import { randomUUID } from "node:crypto"
 import { cookies } from "next/headers"
-import type { StoreCart, StoreCartShippingOption, StoreProduct, StoreRegion } from "types/store"
+import type { StoreCart, StoreCartShippingOption, StoreProduct, StoreRegion, StoreVariant } from "types/store"
 
 import { GobitError, SALES_CHANNEL_ID, gobitData, gobitFetch } from "./client"
 import { GobitProduct, toProduct } from "./adapt"
+import { withNormalizedCountry } from "@lib/util/country"
+import { IYZICO, reusablePayment } from "@lib/util/iyzico-payment"
 
-// gobit sepeti (/store/v1/carts) ve PayTR ödemesi (gobit ADR 0438). Sepet
+// gobit sepeti (/store/v1/carts) ve iyzico ödemesi (gobit ADR 0438). Sepet
 // burada vitrinin StoreCart tipine çevrilir.
 
 export type GobitAddress = {
@@ -60,8 +62,10 @@ export type GobitCart = {
   metadata?: Record<string, unknown> | null
 }
 
-// Seçilen ödeme yöntemi: PayTR oturumu ancak son adımda (tutar ve adres
-// kesinleşince) açılır; seçim o zamana kadar bu çerezde durur.
+// Seçilen ödeme yöntemi: iyzico oturumu ancak son adımda (tutar ve adres
+// kesinleşince) açılır; seçim o zamana kadar bu çerezde durur. Artık
+// sunulmayan bir yöntemin (eski PayTR seçimi) çerezi yok sayılır.
+const retiredProviders = new Set(["paytr"])
 const choiceCookie = "_gobit_payment_choice"
 
 export async function rememberPaymentChoice(cartId: string, providerId: string) {
@@ -77,15 +81,18 @@ async function paymentChoice(cartId: string): Promise<string | undefined> {
   try {
     const raw = (await cookies()).get(choiceCookie)?.value
     const v = raw ? (JSON.parse(raw) as { cartId: string; providerId: string }) : undefined
-    return v?.cartId === cartId ? v.providerId : undefined
+    return v?.cartId === cartId && !retiredProviders.has(v.providerId) ? v.providerId : undefined
   } catch {
     return undefined
   }
 }
 
+/** Bir sepet/sipariş satırının ürünü ve (ürünü gömülü) varyantı. */
+export type VariantProduct = { product: StoreProduct; variant: StoreVariant }
+
 /** Sepet satırlarının ürünü ve varyantı: gobit listesi varyant kimliğiyle süzer. */
 export async function productsByVariant(variantIds: string[], regionId: string) {
-  const out = new Map<string, { product: StoreProduct; variant: any }>()
+  const out = new Map<string, VariantProduct>()
   if (!variantIds.length) return out
   const page = await gobitFetch<{ data: GobitProduct[] }>(`/store/v1/sales-channels/${SALES_CHANNEL_ID}/products`, {
     query: { variant_id: variantIds, region_id: regionId, limit: 100 },
@@ -93,7 +100,7 @@ export async function productsByVariant(variantIds: string[], regionId: string) 
   })
   for (const raw of page.data) {
     const product = toProduct(raw)
-    for (const v of (product.variants ?? []) as any[]) out.set(v.id, { product, variant: { ...v, product } })
+    for (const v of product.variants ?? []) out.set(v.id, { product, variant: { ...v, product } })
   }
 
   return out
@@ -104,10 +111,10 @@ export async function toCart(c: GobitCart, region: StoreRegion | undefined): Pro
   const products = await productsByVariant(
     Array.from(new Set(lines.map((l) => l.variant_id))),
     c.region_id
-  ).catch(() => new Map())
+  ).catch(() => new Map<string, VariantProduct>())
   const items = lines.map((l) => {
     const found = products.get(l.variant_id)
-    const product = found?.product as any
+    const product = found?.product
 
     return {
       id: l.id,
@@ -144,8 +151,9 @@ export async function toCart(c: GobitCart, region: StoreRegion | undefined): Pro
     email: c.email ?? undefined,
     customer_id: c.customer_id ?? undefined,
     items,
-    shipping_address: c.shipping_address ?? undefined,
-    billing_address: c.billing_address ?? undefined,
+    // gobit ülke kodunu büyük harfle ("TR") döner; vitrin küçük harfle çalışır.
+    shipping_address: withNormalizedCountry(c.shipping_address),
+    billing_address: withNormalizedCountry(c.billing_address),
     shipping_methods: (c.shipping_methods ?? []).map((m) => ({
       id: m.id,
       name: m.name,
@@ -181,10 +189,10 @@ export async function toCart(c: GobitCart, region: StoreRegion | undefined): Pro
   }
 }
 
-// --- PayTR: kendi sayfasında ödenen sağlayıcı (gobit ADR 0438) -------------
+// --- iyzico: kendi sayfasında ödenen sağlayıcı (gobit ADR 0438) ------------
 
-// Açılan ödeme ödeme sayfaları için HttpOnly çerezde tutulur; tamamlama sırrı
-// hiçbir URL'ye girmez. Bir gün yaşar.
+// Açılan ödeme HttpOnly çerezde tutulur; tamamlama sırrı hiçbir URL'ye
+// girmez. Bir gün yaşar.
 const paymentCookie = "_gobit_payment"
 
 export type OpenedPayment = {
@@ -195,6 +203,9 @@ export type OpenedPayment = {
   currency: string
   secret: string
   key: string
+  /** Açıldığı an (ms); iyzico ödeme sayfası bir süre sonra geçersizleşir. */
+  openedAt?: number
+  /** Sağlayıcının vitrine verdiği, çereze sığan veriler (iyzico: token, payment_page_url). */
   data: Record<string, unknown>
 }
 
@@ -220,24 +231,25 @@ async function forgetPayment() {
   ;(await cookies()).set(paymentCookie, "", { maxAge: -1 })
 }
 
-const addressLine = (a?: GobitAddress | null) =>
-  a ? [a.address_1, a.address_2, a.province, a.city, a.postal_code].filter(Boolean).join(", ") : ""
-
 /**
- * Sepetin PayTR ödemesini, onaylanan toplam için açar ve iframe jetonunu
- * döner. Aynı sepet ve toplamla açılmış ödeme yeniden gösterilir; başkası
- * önce geri çekilir.
+ * Sepetin iyzico ödemesini (pazaryeri; ürünler satıcı alt üye işyerlerine
+ * bölünür) onaylanan toplam için açar ve ödeme sayfasının adresini döner.
+ * Aynı sepet ve toplamla yakın zamanda açılmış ödeme yeniden gösterilir;
+ * başkası önce geri çekilir. Sepet sunucuda kesinleşir: satıcıların payı ve
+ * sepet satırları gobit'te kurulur, vitrin yalnız e-postayı ve IP'yi verir.
+ *
+ * checkout_form_content (iyzico'nun gömülen betiği) çereze yazılmaz:
+ * kullanılmıyor ve çerezin 4 KB sınırını aşabilir.
  */
-export async function openPaytr(
+export async function openIyzico(
   cart: GobitCart,
   shopperIp: string,
   headers: Record<string, string>
 ): Promise<OpenedPayment> {
   const kept = await openedPayment()
-  if (kept?.cartId === cart.id && kept.providerId === "paytr" && kept.total === cart.total) return kept
+  if (kept && reusablePayment(kept, cart)) return kept
   await withdrawPayment(headers)
 
-  const address = cart.shipping_address
   const opened = await gobitData<{
     payment_session_id: string
     amount: number
@@ -248,27 +260,26 @@ export async function openPaytr(
     method: "POST",
     headers,
     body: {
-      payment_provider_id: "paytr",
+      payment_provider_id: IYZICO,
       expected_total: cart.total,
       payment_data: {
+        cart_id: cart.id,
         email: cart.email,
         user_ip: shopperIp,
-        user_name: [address?.first_name, address?.last_name].filter(Boolean).join(" ") || undefined,
-        user_address: addressLine(address) || undefined,
-        user_phone: address?.phone || undefined,
-        basket: (cart.items ?? []).map((l) => [l.title, (l.unit_price / 100).toFixed(2), l.quantity]),
       },
     },
   })
+  const data = opened.data ?? {}
   const payment: OpenedPayment = {
     cartId: cart.id,
     sessionId: opened.payment_session_id,
-    providerId: "paytr",
-    total: opened.amount,
+    providerId: IYZICO,
+    total: opened.amount ?? cart.total,
     currency: opened.currency_code,
     secret: opened.completion_secret,
     key: randomUUID(),
-    data: opened.data ?? {},
+    openedAt: Date.now(),
+    data: { token: data.token, payment_page_url: data.payment_page_url },
   }
   await keepPayment(payment)
 
@@ -308,9 +319,10 @@ export type PaymentOutcome =
   | { refused: "declined" | "gone" | "other"; message?: string }
 
 /**
- * Sepeti açık ödemeyle tamamlar. PayTR ödemeyi bildirene kadar gobit
+ * Sepeti açık ödemeyle tamamlar. iyzico ödemeyi bildirene kadar gobit
  * beklemesini ister (409 + Retry-After); bildirdikten sonra siparişi ve
- * jetonunu verir — sepeti bu tamamlama da, bildirim de kapatmış olabilir.
+ * jetonunu verir — sepeti bu tamamlama da, bildirim (gobit sepeti ödeme
+ * bildirilince kendisi tamamlar) de kapatmış olabilir.
  */
 export async function finishPayment(headers: Record<string, string>): Promise<PaymentOutcome> {
   const p = await openedPayment()

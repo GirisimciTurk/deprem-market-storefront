@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import { useRouter } from "next/navigation"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import { decideServiceOffer } from "@lib/data/service-requests"
@@ -343,31 +343,7 @@ function isPhasePayable(req: StoreServiceRequest, phase: ServicePhase): boolean 
 
 function PaymentSection({ req }: { req: StoreServiceRequest }) {
   const [paying, setPaying] = useState<ServicePhase | null>(null)
-  const [iframeToken, setIframeToken] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
-
-  // PayTR iframe boy uyarlayıcısı.
-  useEffect(() => {
-    if (!iframeToken) return
-    const s = document.createElement("script")
-    s.src = "https://www.paytr.com/js/iframeResizer.min.js"
-    s.async = true
-    s.onload = () => {
-      try {
-        ;(window as any).iFrameResize?.({}, "#paytriframe-service")
-      } catch {
-        /* best-effort */
-      }
-    }
-    document.body.appendChild(s)
-    return () => {
-      try {
-        document.body.removeChild(s)
-      } catch {
-        /* noop */
-      }
-    }
-  }, [iframeToken])
 
   const phases: ServicePhase[] = ["survey", "deposit", "balance"]
   const configured = phases.filter((p) => Number(req[PHASE_FIELD[p]] ?? 0) > 0)
@@ -380,8 +356,8 @@ function PaymentSection({ req }: { req: StoreServiceRequest }) {
       // Hizmet ödemesi (keşif/kapora/bakiye) gobit/dtm'de yok; ödeme mağazayla yapılır.
       void phase
       throw new Error("Çevrimiçi hizmet ödemesi şu an kullanılamıyor; ödeme için mağazayla iletişime geçin.")
-    } catch (e: any) {
-      setError(e.message || "Bir hata oluştu.")
+    } catch (e) {
+      setError((e as Error).message || "Bir hata oluştu.")
       setPaying(null)
     }
   }
@@ -431,37 +407,9 @@ function PaymentSection({ req }: { req: StoreServiceRequest }) {
 
       {error && <p className="text-2xs text-red-600">{error}</p>}
       <p className="text-3xs text-ui-fg-muted">
-        Ödemeniz PayTR güvenli ödeme altyapısı ile alınır; iş teslim edilene kadar güvence hesabında tutulur.
+        Hizmet ödemeleri (keşif ücreti, kapora, bakiye) şu an çevrimiçi alınmıyor; ödeme için mağazayla iletişime
+        geçin.
       </p>
-
-      {iframeToken && (
-        <div className="fixed inset-0 z-[100] bg-black/60 flex items-center justify-center p-3 sm:p-4">
-          <div className="bg-white rounded-xl w-full max-w-lg max-h-[92vh] overflow-auto relative shadow-2xl">
-            <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100 sticky top-0 bg-white">
-              <span className="font-semibold text-gray-900">Güvenli Ödeme (PayTR)</span>
-              <button
-                type="button"
-                onClick={() => {
-                  setIframeToken(null)
-                  setPaying(null)
-                }}
-                className="text-gray-400 hover:text-gray-700 text-xl leading-none"
-                aria-label="Kapat"
-              >
-                ×
-              </button>
-            </div>
-            <iframe
-              src={`https://www.paytr.com/odeme/guvenli/${iframeToken}`}
-              id="paytriframe-service"
-              frameBorder={0}
-              scrolling="yes"
-              style={{ width: "100%", minHeight: 620, border: "none" }}
-              title="PayTR Ödeme"
-            />
-          </div>
-        </div>
-      )}
     </div>
   )
 }

@@ -1,6 +1,8 @@
 import { MetadataRoute } from "next"
 import { listProducts } from "@lib/data/products"
 import { listCategories } from "@lib/data/categories"
+import { listBlogPosts } from "@lib/data/blog"
+import { listSellers } from "@lib/data/sellers"
 import { PRIMARY_REGION } from "@lib/util/seo"
 
 const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "https://depremmarket.com"
@@ -15,7 +17,11 @@ const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "https://depremmarket.com"
  * harcar. Canonical'lar da aynı bölgeye sabitlendi (bkz. @lib/util/seo).
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const categories = await listCategories().catch(() => [])
+  const [categories, posts, sellers] = await Promise.all([
+    listCategories().catch(() => []),
+    listBlogPosts().catch(() => []),
+    listSellers().catch(() => []),
+  ])
 
   const countryCodes = [PRIMARY_REGION]
 
@@ -106,8 +112,59 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         lastModified: new Date(),
         changeFrequency: "weekly",
         priority: 0.6,
+      },
+      {
+        url: `${baseUrl}${langPath}/kvkk`,
+        lastModified: new Date(),
+        changeFrequency: "monthly",
+        priority: 0.5,
+      },
+      {
+        url: `${baseUrl}${langPath}/on-bilgilendirme-formu`,
+        lastModified: new Date(),
+        changeFrequency: "monthly",
+        priority: 0.5,
+      },
+      {
+        url: `${baseUrl}${langPath}/hizmetler/karbon-fiber`,
+        lastModified: new Date(),
+        changeFrequency: "monthly",
+        priority: 0.7,
+      },
+      {
+        url: `${baseUrl}${langPath}/uzmanlar`,
+        lastModified: new Date(),
+        changeFrequency: "weekly",
+        priority: 0.6,
+      },
+      {
+        url: `${baseUrl}${langPath}/satici`,
+        lastModified: new Date(),
+        changeFrequency: "weekly",
+        priority: 0.6,
       }
     )
+
+    // Blog yazıları (yayımlanmış; dtm yalnız yayımlananları döner).
+    posts.forEach((post) => {
+      const date = post.date ? new Date(post.date) : null
+      sitemaps.push({
+        url: `${baseUrl}${langPath}/blog/${encodeURIComponent(post.slug)}`,
+        lastModified: date && !Number.isNaN(date.getTime()) ? date : new Date(),
+        changeFrequency: "monthly",
+        priority: 0.6,
+      })
+    })
+
+    // Mağaza (satıcı) sayfaları: aktif mağazalar dizini.
+    sellers.forEach((seller) => {
+      sitemaps.push({
+        url: `${baseUrl}${langPath}/satici/${encodeURIComponent(seller.handle)}`,
+        lastModified: new Date(),
+        changeFrequency: "weekly",
+        priority: 0.6,
+      })
+    })
 
     // Add category URLs
     categories.forEach((cat) => {

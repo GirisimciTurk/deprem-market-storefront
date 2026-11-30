@@ -1,5 +1,6 @@
 "use client"
 
+import Image from "next/image"
 import { type Review } from "./review-utils"
 
 /** Sağ sütun (form kapalıyken): filtrelenmiş onaylı yorumların listesi. */
@@ -59,7 +60,7 @@ export default function ReviewsList({
                     className="w-14 h-14 sm:w-16 sm:h-16 rounded-lg overflow-hidden border border-gray-250 cursor-pointer hover:border-brand-500 transition-all duration-200 flex-shrink-0"
                     onClick={() => onImageClick(img)}
                   >
-                    <img src={img} alt="Kullanıcı yüklemesi" loading="lazy" decoding="async" className="w-full h-full object-cover" />
+                    <Image src={img} alt="Kullanıcı yüklemesi" width={64} height={64} unoptimized loading="lazy" decoding="async" className="w-full h-full object-cover" />
                   </div>
                 ))}
               </div>

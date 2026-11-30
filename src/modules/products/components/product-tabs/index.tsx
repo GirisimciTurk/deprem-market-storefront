@@ -118,6 +118,9 @@ const ProductInfoTab = ({ product }: ProductTabsProps) => {
   )
 }
 
+// Yasal metinlerle (Teslimat ve İade, Mesafeli Satış Sözleşmesi) aynı kural:
+// cayma hakkı ürünün kullanılmamış/ambalajının açılmamış olmasına bağlı değildir;
+// istisnalar Mesafeli Sözleşmeler Yönetmeliği md. 15'tedir.
 const ShippingInfoTab = () => {
   return (
     <div className="text-small-regular py-8">
@@ -125,30 +128,39 @@ const ShippingInfoTab = () => {
         <div className="flex items-start gap-x-2">
           <FastDelivery />
           <div>
-            <span className="font-semibold">Hızlı Teslimat</span>
+            <span className="font-semibold">Teslimat</span>
             <p className="max-w-sm">
-              Siparişiniz 3-5 iş günü içinde belirtilen adrese veya
-              seçtiğiniz teslim noktasına ulaştırılır.
-            </p>
-          </div>
-        </div>
-        <div className="flex items-start gap-x-2">
-          <Refresh />
-          <div>
-            <span className="font-semibold">Kolay Değişim</span>
-            <p className="max-w-sm">
-              Ürün beklentinizi karşılamadı mı? Sorun değil &mdash; ürününüzü
-              yenisiyle değiştiriyoruz.
+              Siparişiniz satıcı tarafından hazırlanıp kargoya verilir ya da
+              mağazanın kendi aracıyla teslim edilir; satıcının belirttiği süre
+              bu sayfada gösterilir. Kargo takip bilgisi e-postayla iletilir.
             </p>
           </div>
         </div>
         <div className="flex items-start gap-x-2">
           <Back />
           <div>
-            <span className="font-semibold">Kolay İade</span>
+            <span className="font-semibold">Cayma Hakkı</span>
             <p className="max-w-sm">
-              Ürününüzü iade edin, ücretinizi geri alın. Soru sorulmaz &mdash;
-              iade sürecinizi olabildiğince zahmetsiz hale getiriyoruz.
+              Ürünü teslim aldığınız tarihten itibaren 14 gün içinde herhangi
+              bir gerekçe göstermeden cayma hakkınızı kullanabilirsiniz. Ürünün
+              niteliğine ve olağan kullanımına aykırı kullanımdan kaynaklanan
+              değişiklik ve bozulmalardan alıcı sorumludur.
+            </p>
+            <p className="max-w-sm mt-2 text-ui-fg-subtle">
+              Teslimattan sonra koruyucu ambalajı açılmış hijyen ürünleri ve
+              kişiye özel hazırlanan ürünler gibi Mesafeli Sözleşmeler
+              Yönetmeliği md. 15&apos;teki istisnalarda cayma hakkı kullanılamaz.
+            </p>
+          </div>
+        </div>
+        <div className="flex items-start gap-x-2">
+          <Refresh />
+          <div>
+            <span className="font-semibold">Ayıplı Ürün</span>
+            <p className="max-w-sm">
+              Ürün ayıplı çıkarsa 6502 sayılı Tüketicinin Korunması Hakkında
+              Kanun kapsamındaki seçimlik haklarınızı (değişim, onarım, bedel
+              iadesi veya indirim) kullanabilirsiniz.
             </p>
           </div>
         </div>

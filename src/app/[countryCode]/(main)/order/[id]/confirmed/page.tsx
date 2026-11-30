@@ -1,5 +1,7 @@
 import { isOwnOrder, retrieveOrder } from "@lib/data/orders"
 import { retrieveCustomer } from "@lib/data/customer"
+import { listOrderDeliveries } from "@lib/data/delivery"
+import { listOrderAgreements } from "@lib/data/agreements"
 import OrderCompletedTemplate from "@modules/order/templates/order-completed-template"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import { Metadata } from "next"
@@ -34,23 +36,32 @@ export default async function OrderConfirmedPage(props: Props) {
     retrieveCustomer().catch(() => null),
   ])
 
+  // Sipariş okunamadıysa (jeton yok/eskimiş, ağ hatası) başarı ekranı
+  // gösterilmez: ödemenin sonucu burada bilinmiyor. Nereden bakılacağı yazılır.
   if (!order) {
     return (
-      <div className="flex flex-col gap-y-6 items-center justify-center min-h-[calc(100vh-64px)] px-4 text-center">
-        <div className="bg-emerald-50 text-emerald-600 p-4 rounded-full text-4xl mb-2">✓</div>
-        <h1 className="text-3xl font-extrabold text-gray-900 tracking-tight">
-          Siparişiniz Başarıyla Alındı!
-        </h1>
-        <p className="max-w-md text-base text-gray-650 leading-relaxed">
-          Ödemeniz başarıyla tamamlandı. Sipariş numaranız: <strong className="text-brand-600">{params.id}</strong>.
-          Sipariş detayları ve takip bilgileri e-posta adresinize gönderilecektir.
+      <div
+        className="flex flex-col gap-y-5 items-center justify-center min-h-[calc(100vh-64px)] px-4 text-center"
+        data-testid="order-unavailable"
+      >
+        <h1 className="text-2xl font-bold text-gray-900">Siparişiniz görüntülenemedi</h1>
+        <p className="max-w-md text-base text-gray-600 leading-relaxed">
+          Bu sayfada sipariş bilgilerinize şu anda ulaşamadık. Siparişinizin durumunu hesabınızdaki
+          Siparişlerim sayfasından kontrol edebilirsiniz; sipariş onayı ve ayrıntıları için e-postanızı
+          (gereksiz/spam klasörü dahil) kontrol edin.
         </p>
-        <div className="mt-4">
-          <LocalizedClientLink 
-            href="/store" 
+        <div className="mt-2 flex flex-col sm:flex-row gap-3">
+          <LocalizedClientLink
+            href="/account/orders"
             className="bg-brand-600 hover:bg-brand-700 text-white font-bold py-2.5 px-6 rounded-lg shadow-sm transition-all"
           >
-            Alışverişe Devam Et
+            Siparişlerim
+          </LocalizedClientLink>
+          <LocalizedClientLink
+            href="/siparis-takip"
+            className="border border-gray-300 hover:bg-gray-50 text-gray-700 font-semibold py-2.5 px-6 rounded-lg transition-all"
+          >
+            Sipariş takibi
           </LocalizedClientLink>
         </div>
       </div>
@@ -63,5 +74,15 @@ export default async function OrderConfirmedPage(props: Props) {
   // sorulur. Bilinemediyse (null) düğme gösterilmez.
   const claimable = !!customer && (await isOwnOrder(order.id)) === false
 
-  return <OrderCompletedTemplate order={order} claimable={claimable} />
+  // Mağaza teslimatları (oturumlu müşteride; misafirde boş): teslimat satırı
+  // taşıyıcı adı yerine bunları yazar.
+  // Saklanan sözleşmeler, siparişi okuyan kimlikle (oturum ya da sipariş jetonu).
+  const [deliveries, agreements] = await Promise.all([
+    customer ? listOrderDeliveries(order.id) : Promise.resolve([]),
+    listOrderAgreements(order.id, given),
+  ])
+
+  return (
+    <OrderCompletedTemplate order={order} claimable={claimable} deliveries={deliveries} agreements={agreements} />
+  )
 }

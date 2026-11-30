@@ -11,15 +11,7 @@ type ProductInfoProps = {
 }
 
 const ProductInfo = async ({ product }: ProductInfoProps) => {
-  const seller = (product as any).seller as
-    | {
-        id: string
-        name: string
-        handle: string
-        rating_sum?: number | null
-        rating_count?: number | null
-      }
-    | undefined
+  const seller = product.seller
 
   const sellerRating =
     seller && (seller.rating_count ?? 0) > 0

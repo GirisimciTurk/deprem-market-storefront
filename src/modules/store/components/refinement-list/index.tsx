@@ -15,6 +15,14 @@ import SortProducts, { SortOptions } from "./sort-products"
 import { SHOWCASE_CATEGORIES, isShowcaseKey } from "@lib/showcase"
 import { clx } from "@modules/common/components/ui"
 
+/** Kategori ağacının okuduğu alanlar (StoreProductCategory bu şekle uyar). */
+type RefinementCategory = {
+  id: string
+  name: string
+  parent_category_id?: string | null
+  parent_category?: { id: string } | null
+}
+
 type RefinementListProps = {
   sortBy: SortOptions
   categoryId?: string
@@ -22,7 +30,7 @@ type RefinementListProps = {
   maxPrice?: string
   inStock?: string
   showcase?: string
-  categories?: any[]
+  categories?: RefinementCategory[]
   /**
    * Kategori seçimi tamamen kaldırılınca `categoryId`yi URL'den silmek yerine boş
    * (`categoryId=`) bırak. Ana sayfa paramsız gelişte varsayılan kategoriyi
@@ -101,8 +109,8 @@ const RefinementList = ({
   // listede olmayan kategori (ör. limit dışı) de kök sayılır ki kaybolmasın.
   const { rootCategories, childrenMap } = useMemo(() => {
     const byId = new Map(categories.map((c) => [c.id, c]))
-    const childrenMap = new Map<string, any[]>()
-    const roots: any[] = []
+    const childrenMap = new Map<string, RefinementCategory[]>()
+    const roots: RefinementCategory[] = []
     for (const c of categories) {
       const pid = c.parent_category_id ?? c.parent_category?.id
       if (pid && byId.has(pid)) {
@@ -274,7 +282,7 @@ const RefinementList = ({
   }
 
   // Kategori ağacını özyinelemeli çiz. İsim = filtre seç/kaldır; chevron = dal aç/kapa.
-  const renderCategoryNodes = (nodes: any[], depth: number): React.ReactNode =>
+  const renderCategoryNodes = (nodes: RefinementCategory[], depth: number): React.ReactNode =>
     nodes.map((cat) => {
       const kids = childrenMap.get(cat.id) ?? []
       const hasKids = kids.length > 0

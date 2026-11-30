@@ -11,7 +11,7 @@ type PaymentContainerProps = {
   paymentProviderId: string
   selectedPaymentOptionId: string | null
   disabled?: boolean
-  paymentInfoMap: Record<string, { title: string; icon: JSX.Element }>
+  paymentInfoMap: Record<string, { title: string; icon: JSX.Element; description?: string }>
   children?: React.ReactNode
 }
 
@@ -40,9 +40,16 @@ const PaymentContainer: React.FC<PaymentContainerProps> = ({
       <div className="flex items-center justify-between ">
         <div className="flex items-center gap-x-4">
           <Radio checked={selectedPaymentOptionId === paymentProviderId} />
-          <Text className="text-base-regular">
-            {paymentInfoMap[paymentProviderId]?.title || paymentProviderId}
-          </Text>
+          <div className="flex flex-col">
+            <Text className="text-base-regular">
+              {paymentInfoMap[paymentProviderId]?.title || paymentProviderId}
+            </Text>
+            {paymentInfoMap[paymentProviderId]?.description && (
+              <Text className="text-small-regular text-ui-fg-subtle" data-testid="payment-method-description">
+                {paymentInfoMap[paymentProviderId]?.description}
+              </Text>
+            )}
+          </div>
           {isManual(paymentProviderId) && isDevelopment && (
             <PaymentTest className="hidden small:block" />
           )}

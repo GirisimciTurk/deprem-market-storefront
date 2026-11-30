@@ -12,11 +12,7 @@ export async function generateMetadata(): Promise<Metadata> {
   }
 }
 
-export default async function IletisimPage(props: {
-  params: Promise<{ countryCode: string }>
-}) {
-  const params = await props.params
-  const { countryCode } = params
+export default async function IletisimPage() {
   const isTr = (await getLocale()) === "tr"
   const callCenter = SITE_CONTACT.callCenter
 

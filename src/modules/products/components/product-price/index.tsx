@@ -54,6 +54,9 @@ export default function ProductPrice({
         >
           {selectedPrice.calculated_price}
         </span>
+        <span className="text-xs font-medium text-ui-fg-muted" data-testid="product-price-vat">
+          KDV dahil
+        </span>
       </div>
     </div>
   )

@@ -1,6 +1,7 @@
 "use client"
 
 import React, { useEffect, useState } from "react"
+import KvkkNotice from "@modules/common/components/kvkk-notice"
 import {
   listProductQuestions,
   submitProductQuestion,
@@ -137,6 +138,7 @@ export default function ProductQuestions({ productHandle, isLoggedIn: _isLoggedI
           >
             {submitting ? "Gönderiliyor..." : "Soruyu Gönder"}
           </button>
+          <KvkkNotice className="mt-3" />
         </form>
       )}
 

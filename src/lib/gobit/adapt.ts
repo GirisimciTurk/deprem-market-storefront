@@ -83,7 +83,10 @@ export function toRegion(r: GobitRegion): StoreRegion {
   }
 }
 
-function priceOf(v: GobitVariant, region?: GobitRegion | null) {
+/** Fiyat seçimi bölgeden yalnız para birimini okur (gobit ya da vitrin bölgesi). */
+type PriceRegion = Pick<GobitRegion, "currency_code">
+
+function priceOf(v: GobitVariant, region?: PriceRegion | null) {
   const currency = (region?.currency_code ?? "TRY").toUpperCase()
   const single = (v.price_set?.prices ?? []).filter(
     (p) => p.currency_code.toUpperCase() === currency && (p.min_quantity ?? 1) <= 1
@@ -109,7 +112,7 @@ function priceOf(v: GobitVariant, region?: GobitRegion | null) {
 
 export function toProduct(
   p: GobitProduct,
-  region?: GobitRegion | null,
+  region?: PriceRegion | null,
   seller?: CardSeller | null
 ): StoreProduct {
   const options = (p.options ?? []).map((o) => ({
@@ -190,7 +193,7 @@ export type GobitCategory = {
 
 /** Düz kategori listesinden kategori ağacının alanlarını kurar. */
 export function toCategories(flat: GobitCategory[]): StoreProductCategory[] {
-  const byId = new Map<string, any>()
+  const byId = new Map<string, StoreProductCategory>()
   for (const c of flat) {
     byId.set(c.id, {
       id: c.id,
@@ -212,9 +215,9 @@ export function toCategories(flat: GobitCategory[]): StoreProductCategory[] {
       parent.category_children.push(c)
     }
   }
-  for (const c of Array.from(byId.values())) c.category_children.sort((a: any, b: any) => a.rank - b.rank || a.name.localeCompare(b.name, "tr"))
+  for (const c of Array.from(byId.values())) c.category_children.sort((a, b) => a.rank - b.rank || a.name.localeCompare(b.name, "tr"))
 
-  return Array.from(byId.values()) as StoreProductCategory[]
+  return Array.from(byId.values())
 }
 
 /**

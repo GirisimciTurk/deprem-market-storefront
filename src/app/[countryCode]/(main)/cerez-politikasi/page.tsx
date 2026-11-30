@@ -10,11 +10,7 @@ export async function generateMetadata(): Promise<Metadata> {
   }
 }
 
-export default async function CerezPolitikasiPage(props: {
-  params: Promise<{ countryCode: string }>
-}) {
-  const params = await props.params
-  const { countryCode } = params
+export default async function CerezPolitikasiPage() {
   const isTr = (await getLocale()) === "tr"
 
   if (!isTr) {
@@ -79,6 +75,13 @@ export default async function CerezPolitikasiPage(props: {
               <h3 className="font-bold text-ui-fg-base text-sm mb-1">2. Performans ve Analitik Çerezler</h3>
               <p className="text-sm">
                 Ziyaretçi sayılarını ve trafik kaynaklarını belirlememize yardımcı olur. Böylece sitemizin performansını ölçebilir ve iyileştirebiliriz. Sitemizdeki en popüler ve en az popüler sayfaların hangileri olduğunu öğrenmemize katkıda bulunurlar.
+              </p>
+              <p className="text-sm mt-2">
+                Bu amaçla Google LLC&rsquo;nin Google Analytics hizmeti kullanılır. Analitik çerezler{" "}
+                <strong>yalnızca çerez bandında onay vermeniz hâlinde</strong> etkinleşir; onay vermezseniz
+                Google Analytics betiği yüklenmez. Tercihinizi dilediğiniz zaman sayfanın altındaki
+                &ldquo;Çerez Tercihleri&rdquo; bağlantısından değiştirebilirsiniz; onayı geri çektiğinizde
+                analitik çerezler silinir.
               </p>
             </div>
 

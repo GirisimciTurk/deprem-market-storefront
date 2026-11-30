@@ -4,6 +4,7 @@ import { useEffect, useState } from "react"
 import { listSellerContracts, submitApplication } from "@lib/data/reseller"
 import { foldRefCode, isRefCode, useRefCode } from "@lib/hooks/use-ref-code"
 import SellerContracts, { SellerContract } from "@modules/common/components/seller-contracts"
+import KvkkNotice from "@modules/common/components/kvkk-notice"
 
 /**
  * Firma (satıcı) başvuru formu (/firma-ol) — "Firmamız Ol": kendi mağazasında
@@ -363,6 +364,7 @@ export default function FirmaForm() {
           "Gönder"
         )}
       </button>
+      <KvkkNotice className="text-center" />
 
       {status === "error" && (
         <p className="text-sm text-brand-600 text-center">

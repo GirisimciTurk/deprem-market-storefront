@@ -46,12 +46,17 @@ export default async function OfflinePage() {
         <p className="max-w-md text-base text-gray-600">{t("description")}</p>
       </div>
 
-      <a
-        href="/tr"
-        className="rounded-md bg-brand-600 px-6 py-3 text-base font-medium text-white transition-colors hover:bg-brand-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
-      >
-        {t("retry")}
-      </a>
+      {/* Tam sayfa yükleme bilerek: bu sayfa derlemede önbelleğe alınmış bir
+          kopyadır; istemci içi geçiş onun eski kök düzenini kullanırdı. JS
+          olmadan da çalışan bir GET formu, tarayıcıya /tr'yi baştan yükletir. */}
+      <form action="/tr" method="get">
+        <button
+          type="submit"
+          className="rounded-md bg-brand-600 px-6 py-3 text-base font-medium text-white transition-colors hover:bg-brand-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+        >
+          {t("retry")}
+        </button>
+      </form>
 
       <p className="max-w-xs text-sm text-gray-400">{t("hint")}</p>
     </div>

@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import KvkkNotice from "@modules/common/components/kvkk-notice"
 
 export default function ContactForm() {
   const [formData, setFormData] = useState({
@@ -129,6 +130,7 @@ export default function ContactForm() {
           "Mesajı Gönder"
         )}
       </button>
+      <KvkkNotice className="text-center" />
     </form>
   )
 }

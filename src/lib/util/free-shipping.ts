@@ -13,8 +13,21 @@ export type ShippingQuoteSeller = {
   raw_fee: number
   fee: number
   free: boolean
-  /** Kuruş; 0 her zaman ücretsiz, null hiç ücretsiz değil. */
+  /** Kuruş; 0 her zaman ücretsiz, null hiç ücretsiz değil. Mağaza teslimatında mağazanın teslimat eşiği. */
   free_shipping_threshold: number | null
+  /**
+   * Grubun nasıl gittiği: "cargo" desi tarifesiyle platform kargosu, "seller"
+   * mağazanın kendi aracıyla, province'e o ilin ücretiyle (eski arka uç
+   * göndermezse kargo sayılır).
+   */
+  mode?: "cargo" | "seller"
+  /** Mağaza teslimatında sepet adresinin ili; adres yoksa gelmez. */
+  province?: string
+  lead_days?: number
+  /** Mağaza bu ile gitmiyor ya da teslimatı kapalı: sepet teslim edilemez. */
+  unserved?: boolean
+  /** Mağaza teslimatı fiyatlanamadı, sepetin adresi (ili) yok. */
+  needs_address?: boolean
 }
 
 export type ShippingQuote = {
@@ -27,6 +40,8 @@ export type ShippingQuote = {
   shipping_total: number
   /** Teslimat seçili ve bedeli teklife uymuyor. */
   stale: boolean
+  /** Bir mağaza teslimatı sepetin iline gitmiyor ya da adres yok: teslimat seçeneği sunulmaz. */
+  blocked?: boolean
 }
 
 export type FreeShippingTarget = {
@@ -45,12 +60,19 @@ export type FreeShippingTarget = {
   remaining_percentage: number
   /** Eşiğe ulaşınca kalkacak kargo bedeli (kuruş). */
   saving: number
+  /** "seller": eşik mağazanın kendi teslimatının ("ücretsiz teslimat"), kargonun değil. */
+  mode: "cargo" | "seller"
 }
 
-/** Bir satıcı grubunun ücretsiz kargo hedefi; eşiği yoksa (null ya da 0) yok. */
+/**
+ * Bir satıcı grubunun ücretsiz kargo hedefi; eşiği yoksa (null ya da 0) yok.
+ * Teslim edilemeyen ya da adres bekleyen mağaza teslimatının da yok: ücreti
+ * bilinmiyor, "ücretsiz kargo açıldı" demek yanıltır.
+ */
 export function freeShippingTarget(s: ShippingQuoteSeller): FreeShippingTarget | null {
   const threshold = s.free_shipping_threshold
   if (threshold === null || threshold === undefined || threshold <= 0) return null
+  if (s.unserved || s.needs_address) return null
   const reached = s.subtotal >= threshold
 
   return {
@@ -63,6 +85,7 @@ export function freeShippingTarget(s: ShippingQuoteSeller): FreeShippingTarget |
     target_remaining: reached ? 0 : threshold - s.subtotal,
     remaining_percentage: Math.min(100, Math.max(0, (s.subtotal / threshold) * 100)),
     saving: reached ? 0 : s.raw_fee,
+    mode: s.mode === "seller" ? "seller" : "cargo",
   }
 }
 
@@ -80,3 +103,6 @@ export function pickFreeShippingTarget(quote: ShippingQuote | null | undefined):
 
   return targets.find((t) => t.target_reached) ?? null
 }
+
+/** Hedefin adı: mağaza teslimatında "teslimat", platform kargosunda "kargo". */
+export const freeShippingNoun = (t: Pick<FreeShippingTarget, "mode">) => (t.mode === "seller" ? "teslimat" : "kargo")

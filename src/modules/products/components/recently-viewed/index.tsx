@@ -4,7 +4,6 @@ import React, { useState, useEffect, useRef } from "react"
 import { StoreProduct, StoreRegion } from "types/store"
 import Thumbnail from "../thumbnail"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
-import { clx } from "@modules/common/components/ui"
 import { getProductPrice } from "@lib/util/get-product-price"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 

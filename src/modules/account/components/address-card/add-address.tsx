@@ -12,6 +12,7 @@ import Input from "@modules/common/components/input"
 import Modal from "@modules/common/components/modal"
 import AddressRegionFields from "./address-region-fields"
 import AddressLabelPicker from "./address-label-picker"
+import { PhoneInput } from "@modules/common/components/validated-input"
 
 const AddAddress = ({
   region,
@@ -79,7 +80,7 @@ const AddAddress = ({
               <Input label="Bina no, kat, daire" name="address_2" autoComplete="address-line2" data-testid="address-2-input" />
               <Input label="Posta kodu" name="postal_code" required autoComplete="postal-code" data-testid="postal-code-input" />
               <AddressRegionFields region={region} />
-              <Input label="Telefon" name="phone" autoComplete="phone" data-testid="phone-input" />
+              <PhoneInput label="Telefon" name="phone" required data-testid="phone-input" />
               <label className="flex items-center gap-2 mt-1 cursor-pointer text-small-regular text-ui-fg-base">
                 <input
                   type="checkbox"

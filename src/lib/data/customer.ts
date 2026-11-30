@@ -6,6 +6,9 @@ import { redirect } from "next/navigation"
 import { safeInternalPath } from "@lib/util/safe-redirect"
 import { GobitError, gobitData, gobitFetch, gobitResponse } from "@lib/gobit/client"
 import { cookies as nextCookies } from "next/headers"
+import { normalizeCountryCode } from "@lib/util/country"
+import { normalizeTrPhone, phoneError } from "@lib/util/phone"
+import { regionError } from "@lib/util/checkout"
 import {
   GOBIT_SESSION_COOKIE,
   getAuthHeaders,
@@ -15,6 +18,7 @@ import {
   removeCartId,
   setAuthToken,
 } from "./cookies"
+import { claimMarketerReferral } from "./marketer-referral"
 
 type GobitCustomer = {
   id: string
@@ -55,7 +59,12 @@ export const retrieveCustomer =
         last_name: c.last_name,
         phone: c.phone,
         has_account: true,
-        addresses: addresses.map((a) => ({ ...a, address_name: labels[a.id] ?? null })),
+        // gobit ülke kodunu büyük harfle ("TR") döner; vitrin küçük harfle çalışır.
+        addresses: addresses.map((a) => ({
+          ...a,
+          ...(typeof a.country_code === "string" ? { country_code: normalizeCountryCode(a.country_code) } : {}),
+          address_name: labels[a.id] ?? null,
+        })),
         created_at: c.created_at,
         updated_at: c.updated_at,
         metadata: {},
@@ -95,15 +104,14 @@ const errText = (e: unknown) => (e instanceof Error ? e.message : String(e))
 
 export const updateCustomer = async (body: StoreCustomerUpdate) => {
   const { id, headers } = await me()
-  const b = body as Record<string, any>
   await gobitFetch(`/store/v1/customers/${id}`, {
     method: "PUT",
     headers,
     body: {
-      ...(b.first_name !== undefined ? { first_name: b.first_name } : {}),
-      ...(b.last_name !== undefined ? { last_name: b.last_name } : {}),
-      ...(b.phone !== undefined ? { phone: b.phone } : {}),
-      ...(b.metadata !== undefined ? { metadata: b.metadata } : {}),
+      ...(body.first_name !== undefined ? { first_name: body.first_name } : {}),
+      ...(body.last_name !== undefined ? { last_name: body.last_name } : {}),
+      ...(body.phone !== undefined ? { phone: body.phone } : {}),
+      ...(body.metadata !== undefined ? { metadata: body.metadata } : {}),
     },
   })
   revalidateTag(await getCacheTag("customers"))
@@ -186,6 +194,7 @@ export async function verifyRegistration(token: string): Promise<{ success: bool
       }
     }
     revalidateTag(await getCacheTag("customers"))
+    await claimMarketerReferral()
 
     return { success: true, error: null }
   } catch (e) {
@@ -214,6 +223,8 @@ export async function login(_currentState: unknown, formData: FormData) {
     await setAuthToken(session.slice(GOBIT_SESSION_COOKIE.length + 1))
     const customerCacheTag = await getCacheTag("customers")
     revalidateTag(customerCacheTag)
+    // Pazarlamacı bağlantısıyla gelindiyse (dt_ref) müşteri pazarlamacıya bağlanır.
+    await claimMarketerReferral()
   } catch (error) {
     return String(error)
   }
@@ -365,9 +376,23 @@ const addressFrom = (formData: FormData) => ({
   city: (formData.get("city") as string) || "",
   postal_code: (formData.get("postal_code") as string) || "",
   province: (formData.get("province") as string) || "",
-  country_code: ((formData.get("country_code") as string) || "tr").toLowerCase(),
+  country_code: normalizeCountryCode((formData.get("country_code") as string) || "tr"),
   phone: (formData.get("phone") as string) || "",
 })
+
+/**
+ * Adres defterine yazılacak adres: telefon zorunlu ve Türkiye numarası
+ * ("+90…" biçimine çevrilir), il/ilçe listeden. Hata varsa Türkçe metni.
+ */
+function checkedAddress(formData: FormData): { address: ReturnType<typeof addressFrom> } | { error: string } {
+  const address = addressFrom(formData)
+  const phoneProblem = phoneError(address.phone)
+  if (phoneProblem) return { error: phoneProblem }
+  const regionProblem = regionError(address)
+  if (regionProblem) return { error: regionProblem }
+
+  return { address: { ...address, phone: normalizeTrPhone(address.phone)! } }
+}
 
 // Adres etiketi (address_name) adres yazıldıktan sonra dtm'ye yazılır.
 export const addCustomerAddress = async (
@@ -376,6 +401,8 @@ export const addCustomerAddress = async (
 ): Promise<{ success: boolean; error: string | null }> => {
   const formDefault = formData.get("is_default_shipping") != null
   const label = ((formData.get("address_name") as string) || "").trim()
+  const checked = checkedAddress(formData)
+  if ("error" in checked) return { ...currentState, success: false, error: checked.error }
   try {
     const { id, headers } = await me()
     const created = await gobitData<GobitAddress>(
@@ -384,7 +411,7 @@ export const addCustomerAddress = async (
         method: "POST",
         headers,
         body: {
-          ...addressFrom(formData),
+          ...checked.address,
           is_default_billing: (currentState.isDefaultBilling as boolean) || formDefault || false,
           is_default_shipping: (currentState.isDefaultShipping as boolean) || formDefault || false,
         },
@@ -415,12 +442,14 @@ export const updateCustomerAddress = async (
   formData: FormData
 ): Promise<{ success: boolean; error: string | null }> => {
   const addressId = (currentState.addressId as string) || (formData.get("addressId") as string)
-  if (!addressId) return { success: false, error: "Address ID is required" }
+  if (!addressId) return { success: false, error: "Adres bulunamadı." }
+  const checked = checkedAddress(formData)
+  if ("error" in checked) return { ...currentState, success: false, error: checked.error }
 
   try {
     const { id, headers } = await me()
     const path = `/store/v1/customers/${id}/addresses/${encodeURIComponent(addressId)}`
-    await gobitFetch(path, { method: "PUT", headers, body: addressFrom(formData) })
+    await gobitFetch(path, { method: "PUT", headers, body: checked.address })
     if (formData.has("address_name")) {
       await setAddressLabel(addressId, (formData.get("address_name") as string) || "", headers).catch(() => {})
     }
@@ -514,6 +543,7 @@ export async function validateGoogleCallback(
     }
     revalidateTag(await getCacheTag("customers"))
     await transferCart().catch(() => {})
+    await claimMarketerReferral()
 
     return { success: true, error: null }
   } catch {

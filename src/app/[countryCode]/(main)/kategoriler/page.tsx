@@ -52,7 +52,7 @@ export default async function CategoriesIndexPage(props: {
             queryParams: {
               limit: 1,
               category_id: expandCategoryIds([cat.id], all),
-            } as any,
+            },
           })
           return [cat.id, response.count] as [string, number]
         } catch {

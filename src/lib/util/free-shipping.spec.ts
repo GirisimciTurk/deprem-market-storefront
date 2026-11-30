@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest"
-import { freeShippingTarget, pickFreeShippingTarget, type ShippingQuote, type ShippingQuoteSeller } from "./free-shipping"
+import {
+  freeShippingNoun,
+  freeShippingTarget,
+  pickFreeShippingTarget,
+  type ShippingQuote,
+  type ShippingQuoteSeller,
+} from "./free-shipping"
 
 const seller = (extra: Partial<ShippingQuoteSeller> = {}): ShippingQuoteSeller => ({
   seller_id: "sel_a",
@@ -36,6 +42,7 @@ describe("freeShippingTarget", () => {
       target_remaining: 20000,
       remaining_percentage: 60,
       saving: 9000,
+      mode: "cargo",
     })
   })
 
@@ -79,5 +86,51 @@ describe("mağaza adı", () => {
     const own = freeShippingTarget(seller({ seller_id: null }))
     expect(own?.seller_handle).toBeUndefined()
     expect(own?.seller_name).toBeUndefined()
+  })
+})
+
+describe("mağaza teslimatı", () => {
+  const own = (extra: Partial<ShippingQuoteSeller> = {}) =>
+    seller({ mode: "seller", province: "Ankara", lead_days: 2, unserved: false, needs_address: false, ...extra })
+
+  it("mağaza teslimatlı grubun hedefi 'teslimat' olarak işaretlenir, kargo değil", () => {
+    const t = freeShippingTarget(own({ raw_fee: 15000, fee: 15000 }))!
+    expect(t.mode).toBe("seller")
+    expect(t.saving).toBe(15000)
+    expect(freeShippingNoun(t)).toBe("teslimat")
+    expect(freeShippingNoun(freeShippingTarget(seller())!)).toBe("kargo")
+  })
+
+  it("mode göndermeyen (eski) teklif kargo sayılır", () => {
+    expect(freeShippingTarget(seller({ mode: undefined }))?.mode).toBe("cargo")
+  })
+
+  it("teslim edilemeyen ya da adres bekleyen grubun hedefi yok ('ücretsiz kargo açıldı' denmez)", () => {
+    // Ücret bilinmiyor (raw_fee 0); ara toplam eşiği geçse de hedef gösterilmez.
+    const unserved = own({ unserved: true, raw_fee: 0, fee: 0, subtotal: 90000 })
+    const waiting = own({ needs_address: true, province: undefined, raw_fee: 0, fee: 0, subtotal: 90000 })
+    expect(freeShippingTarget(unserved)).toBeNull()
+    expect(freeShippingTarget(waiting)).toBeNull()
+    expect(pickFreeShippingTarget(quote([unserved, waiting]))).toBeNull()
+  })
+
+  it("teslim edilemeyen grup varken kargo grubunun hedefi yine seçilir", () => {
+    const t = pickFreeShippingTarget(
+      quote([own({ seller_id: "sel_m", unserved: true, raw_fee: 0, fee: 0 }), seller({ seller_id: "sel_k" })])
+    )
+    expect(t?.seller_id).toBe("sel_k")
+    expect(t?.mode).toBe("cargo")
+  })
+
+  it("kargo ve mağaza teslimatı karışıkken eşiğe en yakın olan seçilir, türü korunur", () => {
+    const t = pickFreeShippingTarget(
+      quote([
+        seller({ seller_id: "sel_k", subtotal: 10000 }),
+        own({ seller_id: "sel_m", subtotal: 48000, raw_fee: 12000, fee: 12000 }),
+      ])
+    )
+    expect(t?.seller_id).toBe("sel_m")
+    expect(t?.mode).toBe("seller")
+    expect(t?.target_remaining).toBe(2000)
   })
 })

@@ -1,7 +1,7 @@
 "use client"
 
 import React, { useState, useEffect, useRef } from "react"
-import { StoreProduct, StoreRegion } from "types/store"
+import { StoreProduct, StoreProductListParams, StoreRegion } from "types/store"
 import ProductPreview from "@modules/products/components/product-preview"
 import { listProductsWithSort } from "@lib/data/products"
 import { SortOptions } from "@modules/store/components/refinement-list/sort-products"
@@ -68,7 +68,7 @@ export default function InfiniteProducts({
 
     try {
       const nextPageNum = page + 1
-      const queryParams: any = { limit: 12 }
+      const queryParams: StoreProductListParams = { limit: 12 }
       if (collectionId) queryParams["collection_id"] = [collectionId]
       if (categoryIds?.length) queryParams["category_id"] = categoryIds
       if (productsIds) queryParams["id"] = productsIds
@@ -108,6 +108,13 @@ export default function InfiniteProducts({
     }
   }
 
+  // Gözlemci her zaman son çizimin yükleyicisini çağırır; gözlemcinin ne zaman
+  // yeniden kurulduğunu aşağıdaki bağımlılık listesi belirler.
+  const loadMoreRef = useRef(loadMoreProducts)
+  useEffect(() => {
+    loadMoreRef.current = loadMoreProducts
+  })
+
   useEffect(() => {
     const currentLoader = loaderRef.current
     if (!currentLoader || !hasMore) return
@@ -116,7 +123,7 @@ export default function InfiniteProducts({
       (entries) => {
         const first = entries[0]
         if (first.isIntersecting && hasMore && !isLoading) {
-          loadMoreProducts()
+          loadMoreRef.current()
         }
       },
       { threshold: 0.1 }

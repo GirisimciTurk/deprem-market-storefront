@@ -109,7 +109,20 @@ function latestDate(shipments: SellerShipment[], field: "preparing_at" | "fulfil
   return new Date(Math.max(...times)).toLocaleDateString("tr-TR")
 }
 
-export function getStatusSteps(orderObj: any): {
+/**
+ * getStatusSteps'in okuduğu sipariş alanları: takip görünümü (TrackingView)
+ * ya da çekirdek sipariş (StoreOrder) bu şekle uyar.
+ */
+export type StatusStepsSource = {
+  created_at: string
+  status?: string
+  stage?: OrderStage | null
+  fulfillment_status?: string
+  seller_shipments?: SellerShipment[]
+  fulfillments?: { shipped_at?: string | null; delivered_at?: string | null }[]
+}
+
+export function getStatusSteps(orderObj: StatusStepsSource): {
   currentStep: number
   isCanceled: boolean
   steps: TrackingStep[]
@@ -208,7 +221,7 @@ export function getStatusSteps(orderObj: any): {
   }
 
   // Mark Shipped
-  if (["fulfilled", "partially_shipped", "shipped"].includes(fStatus)) {
+  if (fStatus !== undefined && ["fulfilled", "partially_shipped", "shipped"].includes(fStatus)) {
     steps[1].completed = true
     steps[2].completed = true
     steps[2].active = true

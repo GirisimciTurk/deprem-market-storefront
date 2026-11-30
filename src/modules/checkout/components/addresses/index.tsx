@@ -3,6 +3,9 @@ import { CircleCheck } from "lucide-react"
 import { setAddresses } from "@lib/data/cart"
 import useToggleState from "@lib/hooks/use-toggle-state"
 import compareAddresses from "@lib/util/compare-addresses"
+import { addressPlace } from "@lib/util/checkout"
+import { formatTrPhone } from "@lib/util/phone"
+import { invoiceSummaryLines, isLegacyTaxLine, readInvoiceInfo } from "@lib/util/tax-id"
 import { StoreCart, StoreCustomer } from "types/store"
 import Divider from "@modules/common/components/divider"
 import { Heading, Text } from "@modules/common/components/ui"
@@ -11,6 +14,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { useActionState } from "react"
 import BillingAddress from "../billing_address"
 import ErrorMessage from "../error-message"
+import InvoiceFields from "../invoice-fields"
 import ShippingAddress from "../shipping-address"
 import { SubmitButton } from "../submit-button"
 
@@ -38,6 +42,13 @@ const Addresses = ({
   }
 
   const [message, formAction] = useActionState(setAddresses, null)
+
+  // Fatura bilgileri: fatura adresinin metadata'sından (eski sepette address_2 metninden).
+  const invoice = readInvoiceInfo(cart?.billing_address)
+  const invoiceLines = invoiceSummaryLines(invoice)
+  // Eski sepetlerde address_2 vergi bilgisini taşıyordu; adres satırı olarak gösterilmez.
+  const line2 = (a?: { address_2?: string | null } | null) =>
+    a?.address_2 && !isLegacyTaxLine(a.address_2) ? a.address_2 : ""
 
   return (
     <div className="bg-white">
@@ -83,6 +94,8 @@ const Addresses = ({
                 <BillingAddress cart={cart} />
               </div>
             )}
+
+            <InvoiceFields initial={invoice} />
             <SubmitButton className="mt-6" data-testid="submit-address-button">
               Teslimata devam et
             </SubmitButton>
@@ -108,11 +121,12 @@ const Addresses = ({
                     </Text>
                     <Text className="txt-medium text-ui-fg-subtle">
                       {cart.shipping_address.address_1}{" "}
-                      {cart.shipping_address.address_2}
+                      {line2(cart.shipping_address)}
                     </Text>
                     <Text className="txt-medium text-ui-fg-subtle">
-                      {cart.shipping_address.postal_code},{" "}
-                      {cart.shipping_address.city}
+                      {[cart.shipping_address.postal_code, addressPlace(cart.shipping_address)]
+                        .filter(Boolean)
+                        .join(" ")}
                     </Text>
                     <Text className="txt-medium text-ui-fg-subtle">
                       {cart.shipping_address.country_code?.toUpperCase()}
@@ -127,7 +141,7 @@ const Addresses = ({
                       İletişim
                     </Text>
                     <Text className="txt-medium text-ui-fg-subtle">
-                      {cart.shipping_address.phone}
+                      {formatTrPhone(cart.shipping_address.phone)}
                     </Text>
                     <Text className="txt-medium text-ui-fg-subtle">
                       {cart.email}
@@ -154,16 +168,29 @@ const Addresses = ({
                         </Text>
                         <Text className="txt-medium text-ui-fg-subtle">
                           {cart.billing_address?.address_1}{" "}
-                          {cart.billing_address?.address_2}
+                          {line2(cart.billing_address)}
                         </Text>
                         <Text className="txt-medium text-ui-fg-subtle">
-                          {cart.billing_address?.postal_code},{" "}
-                          {cart.billing_address?.city}
+                          {[cart.billing_address?.postal_code, addressPlace(cart.billing_address)]
+                            .filter(Boolean)
+                            .join(" ")}
                         </Text>
                         <Text className="txt-medium text-ui-fg-subtle">
                           {cart.billing_address?.country_code?.toUpperCase()}
                         </Text>
                       </>
+                    )}
+                    {invoiceLines.length > 0 && (
+                      <div className="mt-2 flex flex-col" data-testid="invoice-summary">
+                        {invoiceLines.map((l, i) => (
+                          <Text
+                            key={i}
+                            className={i === 0 ? "txt-medium-plus text-ui-fg-base" : "txt-medium text-ui-fg-subtle"}
+                          >
+                            {l}
+                          </Text>
+                        ))}
+                      </div>
                     )}
                   </div>
                 </div>

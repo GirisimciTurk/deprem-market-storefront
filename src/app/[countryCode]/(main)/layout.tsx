@@ -50,7 +50,7 @@ export default async function PageLayout(props: {
         isLoggedIn={!!customer}
         initialProductIds={wishlist?.productIds ?? []}
       >
-        <Nav countryCode={countryCode} />
+        <Nav />
         {customer && cart && (
           <CartMismatchBanner customer={customer} cart={cart} />
         )}
@@ -64,7 +64,7 @@ export default async function PageLayout(props: {
         )}
         {props.children}
         <Footer />
-        <CookieConsent countryCode={countryCode} />
+        <CookieConsent />
         <PushPrompt />
         <InstallPrompt />
         <ContactDock countryCode={countryCode} region={region ?? null} />

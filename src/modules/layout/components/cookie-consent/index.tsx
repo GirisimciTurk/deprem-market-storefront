@@ -3,14 +3,32 @@
 import React, { useState, useEffect } from "react"
 import { useTranslations } from "next-intl"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
+import {
+  CONSENT_OPEN_EVENT,
+  CONSENT_RESOLVED_EVENT,
+  readConsent,
+  writeConsent,
+  type ConsentChoice,
+} from "@lib/util/cookie-consent"
 
-export default function CookieConsent({ countryCode }: { countryCode: string }) {
+function safeLocalStorage(): Storage | null {
+  try {
+    return window.localStorage
+  } catch {
+    return null
+  }
+}
+
+export default function CookieConsent() {
   const [isVisible, setIsVisible] = useState(false)
+  // Pencere "Çerez tercihleri"nden yeniden açıldığında mevcut kararı göster.
+  const [current, setCurrent] = useState<ConsentChoice | null>(null)
   const t = useTranslations("cookieConsent")
 
   useEffect(() => {
-    // Check if user already consented
-    const consent = localStorage.getItem("_deprem_market_cookie_consent")
+    // Önceki ziyaretteki karar geçerli: karar varsa bant tekrar gösterilmez.
+    const consent = readConsent(safeLocalStorage())
+    setCurrent(consent)
     if (!consent) {
       const timer = setTimeout(() => {
         setIsVisible(true)
@@ -21,27 +39,28 @@ export default function CookieConsent({ countryCode }: { countryCode: string }) 
 
   useEffect(() => {
     const handleOpenSettings = () => {
+      setCurrent(readConsent(safeLocalStorage()))
       setIsVisible(true)
     }
 
-    window.addEventListener("open-cookie-settings", handleOpenSettings)
+    window.addEventListener(CONSENT_OPEN_EVENT, handleOpenSettings)
     return () => {
-      window.removeEventListener("open-cookie-settings", handleOpenSettings)
+      window.removeEventListener(CONSENT_OPEN_EVENT, handleOpenSettings)
     }
   }, [])
 
-  const handleAccept = () => {
-    localStorage.setItem("_deprem_market_cookie_consent", "accepted")
+  const resolve = (choice: ConsentChoice) => {
+    writeConsent(safeLocalStorage(), choice)
+    setCurrent(choice)
     setIsVisible(false)
-    // ContactDock gibi köşeyi paylaşan bileşenlere karar verildiğini bildir.
-    window.dispatchEvent(new Event("cookie-consent-resolved"))
+    // GoogleAnalytics kararı bu olaydan alır (kabulde yükler, retle kapatır);
+    // ContactDock gibi köşeyi paylaşan bileşenler de karar verildiğini öğrenir.
+    window.dispatchEvent(new CustomEvent(CONSENT_RESOLVED_EVENT, { detail: choice }))
   }
 
-  const handleDecline = () => {
-    localStorage.setItem("_deprem_market_cookie_consent", "declined")
-    setIsVisible(false)
-    window.dispatchEvent(new Event("cookie-consent-resolved"))
-  }
+  const handleAccept = () => resolve("accepted")
+
+  const handleDecline = () => resolve("declined")
 
   if (!isVisible) return null
 
@@ -88,6 +107,11 @@ export default function CookieConsent({ countryCode }: { countryCode: string }) 
                 ),
               })}
             </p>
+            {current && (
+              <p className="text-xs text-ui-fg-subtle" data-testid="cookie-consent-current">
+                {current === "accepted" ? t("currentAccepted") : t("currentDeclined")}
+              </p>
+            )}
           </div>
         </div>
         

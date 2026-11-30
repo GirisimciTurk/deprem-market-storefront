@@ -2,27 +2,29 @@ import { describe, it, expect } from "vitest"
 import { getPricesForVariant, getProductPrice } from "./get-product-price"
 import { StoreProduct } from "types/store"
 
+type Variant = Parameters<typeof getPricesForVariant>[0]
+
 const makeVariant = (
   calculated: number,
   original: number,
   priceListType = "default",
   currency = "try"
-) =>
-  ({
-    id: "var_1",
-    calculated_price: {
-      calculated_amount: calculated,
-      original_amount: original,
-      currency_code: currency,
-      calculated_price: { price_list_type: priceListType },
-    },
-  } as any)
+): Variant => ({
+  id: "var_1",
+  title: null,
+  calculated_price: {
+    calculated_amount: calculated,
+    original_amount: original,
+    currency_code: currency,
+    calculated_price: { price_list_type: priceListType },
+  },
+})
 
 describe("getPricesForVariant", () => {
   it("should return null when the variant has no calculated price", () => {
-    expect(getPricesForVariant({} as any)).toBeNull()
+    expect(getPricesForVariant({} as Variant)).toBeNull()
     expect(
-      getPricesForVariant({ calculated_price: { calculated_amount: 0 } } as any)
+      getPricesForVariant({ calculated_price: { calculated_amount: 0 } } as Variant)
     ).toBeNull()
   })
 
@@ -70,7 +72,7 @@ describe("getPricesForVariant", () => {
 
 describe("getProductPrice", () => {
   it("should throw when no product is provided", () => {
-    expect(() => getProductPrice({ product: null as any })).toThrow(
+    expect(() => getProductPrice({ product: null as unknown as StoreProduct })).toThrow(
       "No product provided"
     )
   })

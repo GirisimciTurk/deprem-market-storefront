@@ -21,6 +21,8 @@ import { listProducts } from "@lib/data/products"
 import RecentlyViewed from "@modules/products/components/recently-viewed"
 import TrackView from "@modules/products/components/track-view"
 import BoughtTogether from "@modules/products/components/bought-together"
+import SellerDeliveryInfo from "@modules/products/components/seller-delivery-info"
+import { hasPurchasableVariant } from "@lib/util/delivery"
 
 type ProductTemplateProps = {
   product: StoreProduct
@@ -94,6 +96,17 @@ const ProductTemplate = async ({
             }
           >
             <ProductActionsWrapper id={product.id} region={region} />
+          </Suspense>
+
+          {/* Teslimat: mağaza teslimatında satıcının süresi, iller ve ücretler;
+              kargo ürününde tarih vermeyen genel bilgi; stok yoksa hiçbiri. */}
+          <Suspense fallback={null}>
+            <SellerDeliveryInfo
+              productId={product.id}
+              currencyCode={region.currency_code}
+              inStock={hasPurchasableVariant(product.variants)}
+              cargoLeadDays={(product.metadata as Record<string, unknown> | null)?.delivery_days}
+            />
           </Suspense>
 
           {/* Satın alma anında güven: yapılandırılmış sertifikalar (varsa) */}

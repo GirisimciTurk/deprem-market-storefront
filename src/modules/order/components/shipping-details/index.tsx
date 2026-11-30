@@ -1,4 +1,7 @@
 import { convertToLocale } from "@lib/util/money"
+import { orderShippingLabel } from "@lib/util/checkout"
+import type { ShopperDelivery } from "@lib/util/delivery"
+import { invoiceSummaryLines, readInvoiceInfo } from "@lib/util/tax-id"
 import { StoreAddress, StoreOrder } from "types/store"
 import { Heading, Text } from "@modules/common/components/ui"
 
@@ -6,6 +9,11 @@ import Divider from "@modules/common/components/divider"
 
 type ShippingDetailsProps = {
   order: StoreOrder
+  /**
+   * dtm'nin mağaza teslimatları (oturumlu müşteride okunur). Yöntem satırı
+   * siparişin seçenek adını (taşıyıcı adı olabilir) değil bunları yazar.
+   */
+  deliveries?: ShopperDelivery[] | null
 }
 
 /** Adresin gösterilen satırları; boş parçalar ve satırlar atlanır (il city'de, ilçe province'ta). */
@@ -24,8 +32,10 @@ export function shippingAddressLines(a?: StoreAddress | null): string[] {
   ].filter((l): l is string => !!l)
 }
 
-const ShippingDetails = ({ order }: ShippingDetailsProps) => {
+const ShippingDetails = ({ order, deliveries }: ShippingDetailsProps) => {
   const addressLines = shippingAddressLines(order.shipping_address)
+  const method = orderShippingLabel(deliveries)
+  const invoiceLines = invoiceSummaryLines(readInvoiceInfo(order.billing_address))
 
   return (
     <div>
@@ -68,15 +78,30 @@ const ShippingDetails = ({ order }: ShippingDetailsProps) => {
         >
           <Text className="txt-medium-plus text-ui-fg-base mb-1">Yöntem</Text>
           <Text className="txt-medium text-ui-fg-subtle">
-            {(order.shipping_methods?.[0] as { name?: string })?.name} (
+            {method.title} (
             {convertToLocale({
-              amount: order.shipping_methods?.[0].total ?? 0,
+              amount: order.shipping_total ?? order.shipping_methods?.[0]?.total ?? 0,
               currency_code: order.currency_code,
             })}
             )
           </Text>
+          {method.detail && (
+            <Text className="txt-small text-ui-fg-muted" data-testid="shipping-method-detail">
+              {method.detail}
+            </Text>
+          )}
         </div>
       </div>
+      {invoiceLines.length > 0 && (
+        <div className="flex flex-col mt-6" data-testid="invoice-summary">
+          <Text className="txt-medium-plus text-ui-fg-base mb-1">Fatura bilgileri</Text>
+          {invoiceLines.map((line, i) => (
+            <Text key={i} className="txt-medium text-ui-fg-subtle">
+              {line}
+            </Text>
+          ))}
+        </div>
+      )}
       <Divider className="mt-8" />
     </div>
   )

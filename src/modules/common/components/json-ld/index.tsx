@@ -1,6 +1,7 @@
 import { StoreProduct } from "types/store"
 import { SITE_CONTACT } from "@lib/config/contact"
 import { getDecimalDigits } from "@lib/util/money"
+import { productBrandName } from "@lib/util/seo"
 
 type ProductJsonLdProps = {
   product: StoreProduct
@@ -12,7 +13,7 @@ type ProductJsonLdProps = {
 export default function ProductJsonLd({ product, url, aggregateRating }: ProductJsonLdProps) {
   const cheapestVariant = product.variants?.reduce(
     (min, v) => {
-      const price = (v as any).calculated_price?.calculated_amount
+      const price = v.calculated_price?.calculated_amount
       if (price && (!min || price < min)) return price
       return min
     },
@@ -20,13 +21,15 @@ export default function ProductJsonLd({ product, url, aggregateRating }: Product
   )
 
   const currency =
-    (product.variants?.[0] as any)?.calculated_price?.currency_code?.toUpperCase() || "TRY"
+    product.variants?.[0]?.calculated_price?.currency_code?.toUpperCase() || "TRY"
   // calculated_amount en küçük birimle (kuruş); schema.org fiyatı ana birimle
   // ister ("2790.00"). Kuruş olduğu gibi yazılınca Google fiyatı 100 katı görüyordu.
   const digits = getDecimalDigits(currency)
 
+  const brand = productBrandName(product)
+
   const hasStock = product.variants?.some(
-    (v: any) => (v.inventory_quantity ?? 0) > 0 || v.manage_inventory === false
+    (v) => (v.inventory_quantity ?? 0) > 0 || v.manage_inventory === false
   )
 
   const jsonLd = {
@@ -39,10 +42,9 @@ export default function ProductJsonLd({ product, url, aggregateRating }: Product
       : product.images?.map((img) => img.url) || [],
     url,
     sku: product.variants?.[0]?.sku || product.id,
-    brand: {
-      "@type": "Brand",
-      name: "depremTek Market",
-    },
+    // Gerçek marka (ürünün subtitle'ı) yoksa brand hiç yazılmaz; mağaza adı
+    // marka değildir.
+    ...(brand ? { brand: { "@type": "Brand", name: brand } } : {}),
     ...(aggregateRating && aggregateRating.reviewCount > 0
       ? {
           aggregateRating: {
@@ -64,10 +66,10 @@ export default function ProductJsonLd({ product, url, aggregateRating }: Product
             availability: hasStock
               ? "https://schema.org/InStock"
               : "https://schema.org/OutOfStock",
-            seller: {
-              "@type": "Organization",
-              name: "depremTek Market",
-            },
+            // Pazaryeri: satıcı ürünü sunan mağazadır, platform değil.
+            ...(product.seller?.name
+              ? { seller: { "@type": "Organization", name: product.seller.name } }
+              : {}),
           },
         }
       : {}),

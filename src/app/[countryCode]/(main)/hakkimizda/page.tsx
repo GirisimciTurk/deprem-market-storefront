@@ -10,11 +10,7 @@ export async function generateMetadata(): Promise<Metadata> {
   }
 }
 
-export default async function HakkimizdaPage(props: {
-  params: Promise<{ countryCode: string }>
-}) {
-  const params = await props.params
-  const { countryCode } = params
+export default async function HakkimizdaPage() {
   const isTr = (await getLocale()) === "tr"
 
   if (!isTr) {

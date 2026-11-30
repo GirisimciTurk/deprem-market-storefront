@@ -56,6 +56,47 @@ describe("sipariş ayrıntısı", () => {
     expect(box).toHaveTextContent("TR")
   })
 
+  it("yöntem satırı kayıttaki taşıyıcı adını yazmaz", () => {
+    render(<ShippingDetails order={order({ shipping_total: 13000 } as Partial<StoreOrder>)} />)
+    const box = screen.getByTestId("shipping-method-summary")
+    expect(box).toHaveTextContent("Kargo ve teslimat")
+    expect(box).not.toHaveTextContent("Yurtiçi")
+  })
+
+  it("mağaza teslimatı biliniyorsa yöntemin altında yazar", () => {
+    render(
+      <ShippingDetails
+        order={order()}
+        deliveries={[
+          {
+            id: "d1",
+            seller_name: "Mağaza A",
+            province: "Ankara",
+            status: "pending",
+            shipped_at: null,
+            claimed_at: null,
+            delivered_at: null,
+            disputed_at: null,
+            confirm_by: null,
+          },
+        ]}
+      />
+    )
+    expect(screen.getByTestId("shipping-method-detail")).toHaveTextContent("Mağaza teslimatı: Mağaza A (Ankara)")
+  })
+
+  it("fatura bilgisi varsa gösterir (TCKN maskeli)", () => {
+    render(
+      <ShippingDetails
+        order={order({ billing_address: { metadata: { invoice_type: "individual", tckn: "10000000146" } } })}
+      />
+    )
+    const box = screen.getByTestId("invoice-summary")
+    expect(box).toHaveTextContent("Bireysel fatura")
+    expect(box).toHaveTextContent("TCKN: 100******46")
+    expect(box).not.toHaveTextContent("10000000146")
+  })
+
   it("adres yoksa yalnız virgül değil, boş işaret gösterir", () => {
     expect(shippingAddressLines(null)).toEqual([])
     expect(shippingAddressLines({ postal_code: "", city: "" })).toEqual([])

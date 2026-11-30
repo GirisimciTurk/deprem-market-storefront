@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import { createServiceRequest } from "@lib/data/service-requests"
+import KvkkNotice from "@modules/common/components/kvkk-notice"
 
 /**
  * Karbon Fiber Kolon Güçlendirme — hizmet vitrini + GÖRÜŞME TALEP formu.
@@ -38,7 +39,7 @@ export default function KarbonFiberClient() {
   const [kolon, setKolon] = useState("")
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle")
 
-  const set = (k: keyof typeof form, v: any) => setForm((f) => ({ ...f, [k]: v }))
+  const set = <K extends keyof typeof form>(k: K, v: (typeof form)[K]) => setForm((f) => ({ ...f, [k]: v }))
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -197,6 +198,7 @@ export default function KarbonFiberClient() {
                 className="w-full bg-brand-600 hover:bg-brand-700 disabled:bg-gray-400 text-white font-bold py-3 px-6 rounded-lg text-sm transition-colors">
                 {status === "loading" ? "Gönderiliyor..." : "Talebi Gönder"}
               </button>
+              <KvkkNotice className="text-center" />
               {status === "error" && (
                 <p className="text-sm text-red-600 text-center">Talep gönderilemedi. Lütfen tekrar deneyin.</p>
               )}

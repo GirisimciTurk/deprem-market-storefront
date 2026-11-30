@@ -95,20 +95,28 @@ export default async function PaginatedProducts({
   })
 
   return (
-    <InfiniteProducts
-      initialProducts={products}
-      region={region}
-      sortBy={sortBy}
-      collectionId={collectionId}
-      categoryIds={expandedCategoryIds}
-      productsIds={productsIds}
-      countryCode={countryCode}
-      minPrice={minPrice}
-      maxPrice={maxPrice}
-      inStock={inStock}
-      showcase={showcase}
-      initialCount={count}
-    />
+    <>
+      {/* Listelemelerin tek KDV notu: kartlara tek tek eklemek kalabalık yapar. */}
+      {count > 0 && (
+        <p className="mb-3 text-xs text-ui-fg-muted" data-testid="listing-vat-note">
+          Fiyatlara KDV dahildir.
+        </p>
+      )}
+      <InfiniteProducts
+        initialProducts={products}
+        region={region}
+        sortBy={sortBy}
+        collectionId={collectionId}
+        categoryIds={expandedCategoryIds}
+        productsIds={productsIds}
+        countryCode={countryCode}
+        minPrice={minPrice}
+        maxPrice={maxPrice}
+        inStock={inStock}
+        showcase={showcase}
+        initialCount={count}
+      />
+    </>
   )
 }
 

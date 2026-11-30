@@ -7,7 +7,7 @@ import { listSellers } from "@lib/data/sellers"
 export const metadata: Metadata = {
   title: "Mağazalar",
   description:
-    "depremTek Market satıcı mağazaları. Doğrulanmış firmalardan deprem hazırlık ve güvenlik ürünleri.",
+    "depremTek Market satıcı mağazaları: başvurusu incelenip onaylanan firmalardan deprem hazırlık ve güvenlik ürünleri.",
 }
 
 /**
@@ -29,8 +29,10 @@ export default async function SellersIndexPage() {
             Satıcı Mağazaları
           </h1>
           <p className="text-sm text-ui-fg-subtle mt-2 max-w-xl">
-            Doğrulanmış satıcılarımızın mağazalarını keşfedin. Siz de firmamız
-            olup kendi mağazanızı açabilirsiniz.
+            Başvurusu incelenip onaylanan satıcılarımızın mağazalarını keşfedin.
+            “Güvenilir Mağaza” rozeti, zamanında teslimat ve yüksek puanla öne
+            çıkan mağazalara verilir. Siz de firmamız olup kendi mağazanızı
+            açabilirsiniz.
           </p>
         </div>
         <LocalizedClientLink

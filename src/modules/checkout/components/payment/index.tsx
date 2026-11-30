@@ -3,6 +3,7 @@ import { CircleCheck, CreditCard } from "lucide-react"
 import { RadioGroup } from "@headlessui/react"
 import { paymentInfoMap } from "@lib/constants"
 import { initiatePaymentSession } from "@lib/data/cart"
+import { checkoutErrorMessage } from "@lib/util/checkout"
 import ErrorMessage from "@modules/checkout/components/error-message"
 import PaymentContainer from "@modules/checkout/components/payment-container"
 import Divider from "@modules/common/components/divider"
@@ -92,12 +93,14 @@ const Payment = ({
     }
   }
 
-  // Ödeme sağlayıcı (PayTR) dönüşünde gelen ?error=... mesajını göster;
-  // yoksa adım açılınca hatayı temizle.
+  // Ödeme dönüşünde gelen ?error=KOD sabit bir Türkçe metne çevrilir
+  // (bilinmeyen kodda genel metin; sorgu metni hiçbir zaman olduğu gibi
+  // gösterilmez). Kod yoksa adım açılınca hata temizlenir.
   useEffect(() => {
-    const paymentError = searchParams.get("error")
-    setError(paymentError ? paymentError : null)
+    setError(checkoutErrorMessage(searchParams.get("error")))
   }, [isOpen, searchParams])
+
+  const hasMethods = (filteredPaymentMethods?.length ?? 0) > 0
 
   return (
     <div className="bg-white">
@@ -129,7 +132,18 @@ const Payment = ({
       </div>
       <div>
         <div className={isOpen ? "block" : "hidden"}>
-          {!paidByGiftcard && filteredPaymentMethods?.length && (
+          {!paidByGiftcard && !hasMethods && (
+            <div
+              role="status"
+              className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900"
+              data-testid="no-payment-methods"
+            >
+              Şu anda kullanılabilir ödeme yöntemi yok. Lütfen biraz sonra tekrar deneyin; sorun sürerse
+              bizimle iletişime geçin. Sepetiniz korunuyor.
+            </div>
+          )}
+
+          {!paidByGiftcard && hasMethods && (
             <>
               <RadioGroup
                 value={selectedPaymentMethod}
@@ -172,7 +186,7 @@ const Payment = ({
             className="mt-6"
             onClick={handleSubmit}
             isLoading={isLoading}
-            disabled={!selectedPaymentMethod && !paidByGiftcard}
+            disabled={(!selectedPaymentMethod || !hasMethods) && !paidByGiftcard}
             data-testid="submit-payment-button"
           >
             İncelemeye devam et

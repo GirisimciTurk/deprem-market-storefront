@@ -1,6 +1,7 @@
 "use client"
 
 import React, { useState, useRef } from "react"
+import Image from "next/image"
 import { submitReview, uploadReviewPhoto } from "@lib/data/reviews"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import { fileToResizedPhoto, MAX_PHOTOS, type ReviewPhoto } from "./review-utils"
@@ -220,7 +221,7 @@ export default function ReviewForm({
               {/* Image Previews */}
               {formPhotos.map((photo, idx) => (
                 <div key={idx} className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-lg overflow-hidden border border-gray-200 flex-shrink-0 group">
-                  <img src={photo.preview} alt="Önizleme" className="w-full h-full object-cover" />
+                  <Image src={photo.preview} alt="Önizleme" width={80} height={80} unoptimized className="w-full h-full object-cover" />
                   <button
                     type="button"
                     onClick={() => removeFormImage(idx)}

@@ -6,6 +6,7 @@ import {
   parseOrderTokens,
   withOrderToken,
 } from "@lib/util/order-tokens"
+import { REF_COOKIE, validRefCode } from "@lib/util/ref-code"
 
 // gobit oturumu: identity-session'ın imzalı çerezi (gobit_session). Vitrin onu
 // kendi alanında _gobit_session olarak tutar ve sunucu tarafı gobit isteklerine
@@ -68,7 +69,7 @@ export const setAuthToken = async (token: string) => {
     cookies.set("_gobit_session", token, {
       maxAge: 60 * 60 * 24 * 7,
       httpOnly: true,
-      // "lax": ödeme sağlayıcısından (PayTR) geri dönen top-level yönlendirmede
+      // "lax": ödeme sağlayıcısından (iyzico) geri dönen top-level yönlendirmede
       // cookie'nin gönderilmesi gerekir; "strict" bu durumda cookie'yi düşürüp
       // oturumu/sepeti kaybettiriyor (checkout not-found). Lax CSRF için yeterli.
       sameSite: "lax",
@@ -153,6 +154,23 @@ export const setMarketerToken = async (token: string) => {
 export const removeMarketerToken = async () => {
   try {
     ;(await nextCookies()).set(MARKETER_COOKIE, "", { maxAge: -1 })
+  } catch {
+    /* render bağlamında cookie yazılamaz — best-effort */
+  }
+}
+
+// Pazarlamacı referans kodu (dt_ref, middleware yazar; lib/util/ref-code.ts).
+export const getRefCode = async (): Promise<string | null> => {
+  try {
+    return validRefCode((await nextCookies()).get(REF_COOKIE)?.value)
+  } catch {
+    return null
+  }
+}
+
+export const removeRefCode = async () => {
+  try {
+    ;(await nextCookies()).set(REF_COOKIE, "", { maxAge: -1, path: "/" })
   } catch {
     /* render bağlamında cookie yazılamaz — best-effort */
   }

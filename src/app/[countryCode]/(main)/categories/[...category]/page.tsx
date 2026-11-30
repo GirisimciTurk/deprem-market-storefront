@@ -5,7 +5,7 @@ import { getTranslations } from "next-intl/server"
 import { getCategoryByHandle } from "@lib/data/categories"
 import CategoryTemplate from "@modules/categories/templates"
 import { SortOptions } from "@modules/store/components/refinement-list/sort-products"
-import { seoAlternates } from "@lib/util/seo"
+import { categoryMetaDescription, seoAlternates } from "@lib/util/seo"
 
 type Props = {
   params: Promise<{ category: string[]; countryCode: string }>
@@ -32,9 +32,8 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 
     const title = t("categoryTitle", { name: productCategory.name })
 
-    const description =
-      productCategory.description ??
-      t("categoryFallbackDescription", { title: productCategory.name })
+    // Kategori açıklaması (~155 karakter); boşsa ada dayalı açıklayıcı cümle.
+    const description = categoryMetaDescription(productCategory)
 
     return {
       title: title,

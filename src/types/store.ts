@@ -249,7 +249,7 @@ export type StorePaymentSession = {
   data: Record<string, unknown>
 }
 
-/** Seçilen ödeme yöntemi; PayTR oturumu son adımda açılır (lib/gobit/cart.ts). */
+/** Seçilen ödeme yöntemi; iyzico oturumu son adımda açılır (lib/gobit/cart.ts). */
 export type StorePaymentCollection = {
   id: string
   amount: number

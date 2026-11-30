@@ -24,6 +24,8 @@ const CARRIERS: Record<string, CarrierMeta> = {
   sendeo: { label: "Sendeo", bg: "#5b2d90", fg: "#ffffff" },
   hepsijet: { label: "Hepsijet", bg: "#ff6000", fg: "#ffffff" },
   diger: { label: "Diğer", bg: "#6b7280", fg: "#ffffff" },
+  // Mağaza teslimatı (dtm teslimat.go): mağaza kendi aracıyla götürür, kargo firması yok.
+  magaza: { label: "Mağaza teslimatı", bg: "#0f766e", fg: "#ffffff" },
 }
 
 type CarrierLogoProps = {

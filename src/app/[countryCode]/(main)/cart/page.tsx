@@ -1,4 +1,4 @@
-import { refreshCartPrices, retrieveCart } from "@lib/data/cart"
+import { getShippingQuote, refreshCartPrices, retrieveCart } from "@lib/data/cart"
 import { retrieveCustomer } from "@lib/data/customer"
 import CartTemplate from "@modules/cart/templates"
 import { Metadata } from "next"
@@ -24,7 +24,12 @@ export default async function Cart() {
     }
   )
 
-  const customer = await retrieveCustomer()
+  // Kargo teklifi (desi, mağaza teslimatı, teslim edilemeyen iller) sunucuda bir
+  // kez okunur: özet hem tutarları hem "teslim etmiyor" uyarısını ondan çizer.
+  const [customer, shippingQuote] = await Promise.all([
+    retrieveCustomer(),
+    cart?.items?.length ? getShippingQuote(cart.id) : Promise.resolve(null),
+  ])
 
-  return <CartTemplate cart={cart} customer={customer} />
+  return <CartTemplate cart={cart} customer={customer} shippingQuote={shippingQuote} />
 }

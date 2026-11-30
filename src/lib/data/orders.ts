@@ -7,10 +7,11 @@ import {
   type TrackedOrder,
   type TrackingView,
 } from "@modules/order-tracking/components/tracking-utils"
-import { productsByVariant } from "@lib/gobit/cart"
+import { productsByVariant, type VariantProduct } from "@lib/gobit/cart"
 import {
   fulfillmentStatusOf,
   paymentStatusOf,
+  toBillingAddress,
   toShippingAddress,
   type DtmOrderTracking,
   type GobitOrderSummary,
@@ -66,11 +67,11 @@ type GobitOrder = {
 async function toOrder(o: GobitOrder, tracking?: DtmOrderTracking | null): Promise<StoreOrder> {
   const lines = o.items ?? []
   const products = await productsByVariant(Array.from(new Set(lines.map((l) => l.variant_id))), o.region_id).catch(
-    () => new Map()
+    () => new Map<string, VariantProduct>()
   )
   const items = lines.map((l) => {
     const found = products.get(l.variant_id)
-    const product = found?.product as any
+    const product = found?.product
 
     return {
       id: l.id,
@@ -104,6 +105,7 @@ async function toOrder(o: GobitOrder, tracking?: DtmOrderTracking | null): Promi
     payment_status: paymentStatusOf(o.summary),
     stage_label: tracking?.stage_label || null,
     shipping_address: toShippingAddress(tracking?.shipping_address),
+    billing_address: toBillingAddress(tracking),
     region_id: o.region_id,
     currency_code: o.currency_code.toLowerCase(),
     created_at: o.placed_at ?? o.created_at,
@@ -121,14 +123,14 @@ async function toOrder(o: GobitOrder, tracking?: DtmOrderTracking | null): Promi
     total: o.total,
     original_total: o.total + o.discount_total,
     // gobit'in vitrin siparişi ödemeyi ayrıntılandırmaz; depremtek'te ödeme
-    // PayTR kartıdır.
+    // iyzico üzerinden karttır.
     payment_collections: [
       {
         id: `${o.id}-payment`,
         amount: o.total,
         currency_code: o.currency_code.toLowerCase(),
         payments: [
-          { id: `${o.id}-payment`, provider_id: "paytr", amount: o.total, created_at: o.placed_at ?? o.created_at, data: {} },
+          { id: `${o.id}-payment`, provider_id: "iyzico", amount: o.total, created_at: o.placed_at ?? o.created_at, data: {} },
         ],
       },
     ],

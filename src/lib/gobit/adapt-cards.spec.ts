@@ -9,7 +9,7 @@ describe("withCardRating", () => {
     const card: ProductCard = { product_id: "prod_1", seller, rating: 4.5, review_count: 2 }
     const p = toProduct(withCardRating(product, card), null, card.seller)
     expect(p.metadata).toEqual({ showcase: ["x"], rating: 4.5, review_count: 2 })
-    expect((p as any).seller.handle).toBe("dm")
+    expect(p.seller?.handle).toBe("dm")
     expect(product.metadata).toEqual({ showcase: ["x"] })
   })
 

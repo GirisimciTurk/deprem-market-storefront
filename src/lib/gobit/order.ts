@@ -32,12 +32,27 @@ export type DtmShippingAddress = {
   phone?: string
 }
 
+/** dtm'nin fatura tarafı (siparis_vendor.go InvoiceParty); takipte verilirse. */
+export type DtmInvoiceParty = {
+  invoice_type?: string
+  tckn?: string
+  company_title?: string
+  tax_office?: string
+  vkn?: string
+}
+
 /** dtm'nin siparişi okuyabilene verdiği takip. */
 export type DtmOrderTracking = {
   order_id: string
   stage?: DtmOrderStage | ""
   stage_label?: string
   shipping_address?: DtmShippingAddress | null
+  /**
+   * Fatura adresi ve fatura bilgileri: arka uç takipte verirse okunur (isteğe
+   * bağlı; vermezse sipariş sayfası fatura bilgisini göstermez).
+   */
+  billing_address?: (DtmShippingAddress & { metadata?: Record<string, unknown> | null }) | null
+  invoice?: DtmInvoiceParty | null
 }
 
 /** Siparişin gönderim durumu (vitrinin dili): dtm aşamasından; iptal önce gelir. */
@@ -51,7 +66,7 @@ export function fulfillmentStatusOf(stage: DtmOrderStage | "" | undefined, cance
 
 /**
  * Siparişin ödeme durumu, özetinden. Özet yoksa "captured": depremtek'te
- * sipariş ancak PayTR ödemesi alındıktan sonra oluşur.
+ * sipariş ancak iyzico ödemesi alındıktan sonra oluşur.
  */
 export function paymentStatusOf(summary?: GobitOrderSummary | null): string {
   if (!summary) return "captured"
@@ -81,4 +96,28 @@ export function toShippingAddress(a?: DtmShippingAddress | null): StoreAddress |
   }
 
   return Object.values(out).some(Boolean) ? out : null
+}
+
+/**
+ * Siparişin fatura adresi, takipten: fatura adresi (metadata'sıyla) ya da
+ * yalnız fatura bilgileri. Takipte yoksa null.
+ */
+export function toBillingAddress(t?: Pick<DtmOrderTracking, "billing_address" | "invoice"> | null): StoreAddress | null {
+  if (!t) return null
+  if (t.billing_address) {
+    const a = toShippingAddress(t.billing_address)
+    const metadata = t.billing_address.metadata ?? null
+    if (!a && !metadata) return null
+
+    return { ...(a ?? {}), metadata }
+  }
+  const inv = t.invoice
+  if (inv?.invoice_type) {
+    const metadata: Record<string, unknown> = { invoice_type: inv.invoice_type }
+    for (const k of ["tckn", "company_title", "tax_office", "vkn"] as const) if (inv[k]) metadata[k] = inv[k]
+
+    return { metadata }
+  }
+
+  return null
 }

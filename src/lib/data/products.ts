@@ -42,7 +42,7 @@ function localizeProduct(
   product: StoreProduct,
   locale: string
 ): StoreProduct {
-  const i18n = (product.metadata as any)?.i18n as
+  const i18n = product.metadata?.i18n as
     | Record<string, { title?: string; subtitle?: string; description?: string }>
     | undefined
   const tr = pickTranslation(i18n, locale)
@@ -59,7 +59,7 @@ function localizeProduct(
 // süzgeçle. Kartın mağazası ve ürün puanı dtm'nin /product-cards okumasından
 // tek istekte gelir (en çok 100 kimlik).
 async function gobitProducts(
-  q: Record<string, any>,
+  q: StoreProductListParams,
   limit: number,
   offset: number,
   region: StoreRegion,
@@ -126,7 +126,7 @@ async function gobitProducts(
   return {
     products: raw.map((p) => {
       const card = cards.get(p.id)
-      return toProduct(withCardRating(p, card), region as any, card?.seller)
+      return toProduct(withCardRating(p, card), region, card?.seller)
     }),
     count,
   }
@@ -320,7 +320,7 @@ export const listProductsWithSort = async ({
   // Filter by stock status if requested
   if (inStock === "true") {
     products = products.filter((p) => {
-      return p.variants?.some((v: any) => {
+      return p.variants?.some((v) => {
         return (v.inventory_quantity ?? 0) > 0 || v.manage_inventory === false
       }) ?? false
     })
@@ -359,7 +359,7 @@ export const listProductsWithSort = async ({
 /** Kimliği verilen ürünler (favoriler gibi istemci bileşenleri için). */
 export const listProductsByIds = async (ids: string[], regionId: string): Promise<StoreProduct[]> => {
   if (!ids.length) return []
-  const { response } = await listProducts({ regionId, queryParams: { id: ids, limit: ids.length } as any })
+  const { response } = await listProducts({ regionId, queryParams: { id: ids, limit: ids.length } })
 
   return response.products
 }
