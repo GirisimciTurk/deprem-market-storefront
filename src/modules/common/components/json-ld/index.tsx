@@ -88,7 +88,7 @@ export function OrganizationJsonLd({ baseUrl }: { baseUrl: string }) {
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Organization",
-    name: "depremTek Market",
+    name: "depremtek.com",
     alternateName: "Deprem Teknolojileri",
     url: site,
     logo: `${site}/icon`,

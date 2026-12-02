@@ -193,10 +193,10 @@ export function statementMonths(current: string, extra: string[] = [], n = 12): 
 export const whatsappShareUrl = (text: string) => `https://wa.me/?text=${encodeURIComponent(text)}`
 
 export const sellerInviteText = (url: string) =>
-  `depremTek Market'te ücretsiz mağaza açın, deprem hazırlık ürünlerinizi Türkiye geneline satın: ${url}`
+  `depremtek.com'da ücretsiz mağaza açın, deprem hazırlık ürünlerinizi Türkiye geneline satın: ${url}`
 
 export const buyerInviteText = (url: string) =>
-  `depremTek Market'e bu bağlantıyla üye olun, deprem hazırlık ürünlerini güvenle alın: ${url}`
+  `depremtek.com'a bu bağlantıyla üye olun, deprem hazırlık ürünlerini güvenle alın: ${url}`
 
 // --- kurumsal referans (müşteri) -----------------------------------------------------
 

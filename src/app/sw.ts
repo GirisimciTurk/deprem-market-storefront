@@ -67,10 +67,10 @@ self.addEventListener("push", (event: PushEvent) => {
   try {
     payload = event.data?.json() ?? {}
   } catch {
-    payload = { title: "depremTek Market", body: event.data?.text() }
+    payload = { title: "depremtek.com", body: event.data?.text() }
   }
 
-  const title = payload.title || "depremTek Market"
+  const title = payload.title || "depremtek.com"
   // Aksiyon başına URL'leri data'ya gömeriz (NotificationAction tipi url taşımaz),
   // notificationclick'te tıklanan aksiyona göre hedefi çözeriz.
   // "Stoğa geldi" bildirimi düğmesiz gelir (gobit'in push servisi düğme

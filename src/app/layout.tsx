@@ -7,7 +7,7 @@ import { OrganizationJsonLd } from "@modules/common/components/json-ld"
 import GoogleAnalytics from "@modules/common/components/google-analytics"
 import "styles/globals.css"
 
-// Google Analytics 4 ölçüm kimliği (depremtek.market). Kök layout'ta tek yerde
+// Google Analytics 4 ölçüm kimliği (depremtek.com). Kök layout'ta tek yerde
 // bağlanır; betik yalnız çerez onayından sonra yüklenir (KVKK/ePrivacy).
 const GA_MEASUREMENT_ID = "G-BY6LLHW7GJ"
 
@@ -37,7 +37,7 @@ export async function generateMetadata(): Promise<Metadata> {
     // apple-icon.tsx'ten otomatik gelir.
     appleWebApp: {
       capable: true,
-      title: "depremTek Market",
+      title: "depremtek.com",
       statusBarStyle: "default",
     },
     // Next.js 15 yalnızca `mobile-web-app-capable` veriyor; iOS standalone +

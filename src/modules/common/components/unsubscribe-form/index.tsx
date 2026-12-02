@@ -18,7 +18,7 @@ const COPY: Record<UnsubscribeKind, { title: string; prompt: string; doneTitle: 
   newsletter: {
     title: "Bültenden ayrıl",
     prompt:
-      "depremTek Market bülten e-postalarını artık almak istemiyorsanız aşağıdaki düğmeyle aboneliğinizi sonlandırın.",
+      "depremtek.com bülten e-postalarını artık almak istemiyorsanız aşağıdaki düğmeyle aboneliğinizi sonlandırın.",
     doneTitle: "Bültenden ayrıldınız",
     done:
       "Adresinize artık bülten e-postası göndermeyeceğiz. Fikrinizi değiştirirseniz sitenin alt kısmındaki formdan yeniden abone olabilirsiniz.",
@@ -26,7 +26,7 @@ const COPY: Record<UnsubscribeKind, { title: string; prompt: string; doneTitle: 
   marketing: {
     title: "E-posta aboneliğinden çık",
     prompt:
-      "depremTek Market'in kampanya, bülten ve sepet hatırlatma e-postalarını artık almak istemiyorsanız aşağıdaki düğmeyle aboneliğinizi sonlandırın. Sipariş, kargo ve hesabınızla ilgili e-postalar gelmeye devam eder.",
+      "depremtek.com'un kampanya, bülten ve sepet hatırlatma e-postalarını artık almak istemiyorsanız aşağıdaki düğmeyle aboneliğinizi sonlandırın. Sipariş, kargo ve hesabınızla ilgili e-postalar gelmeye devam eder.",
     doneTitle: "Abonelikten çıktınız",
     done:
       "Adresinize artık kampanya, bülten ve sepet hatırlatma e-postası göndermeyeceğiz. Sipariş, kargo ve hesabınızla ilgili e-postalar gelmeye devam eder. Fikrinizi değiştirirseniz Hesabım › Profil sayfasındaki İletişim Tercihleri'nden e-posta iznini yeniden açabilirsiniz.",

@@ -187,7 +187,7 @@ export default function ProductPreview({
         <div className="flex min-w-0 items-center gap-x-1 flex-wrap">
           {(() => {
             const s = product.seller
-            const name = s?.name ?? "depremTek Market"
+            const name = s?.name ?? "depremtek.com"
             return s?.handle ? (
               <LocalizedClientLink
                 href={`/satici/${s.handle}`}

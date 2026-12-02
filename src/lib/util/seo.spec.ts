@@ -53,8 +53,8 @@ describe("ürün meta açıklaması", () => {
   it("açıklama yoksa ürün adı ve kategoriden üretir", () => {
     expect(
       productMetaDescription({ title: "Kask", description: "", categories: [{ name: "Koruyucu Baret ve Kasklar" }] })
-    ).toBe("Kask – Koruyucu Baret ve Kasklar kategorisinde, depremTek Market'te.")
-    expect(productMetaDescription({ title: "Kask", description: null })).toBe("Kask – depremTek Market.")
+    ).toBe("Kask – Koruyucu Baret ve Kasklar kategorisinde, depremtek.com'da.")
+    expect(productMetaDescription({ title: "Kask", description: null })).toBe("Kask – depremtek.com.")
   })
 })
 

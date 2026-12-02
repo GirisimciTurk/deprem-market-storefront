@@ -89,7 +89,7 @@ export async function GET(
             letterSpacing: -2,
           }}
         >
-          depremTek Market
+          depremtek.com
         </div>
 
         <div

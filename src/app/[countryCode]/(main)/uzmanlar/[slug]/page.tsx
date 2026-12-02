@@ -370,7 +370,7 @@ function TrustNote({ verified }: { verified: boolean }) {
     <div className="flex gap-3 text-xs text-ui-fg-muted leading-relaxed border border-green-200 rounded-xl bg-green-50/60 p-4">
       <ShieldCheck className="w-5 h-5 shrink-0 text-green-600" />
       <p>
-        Bu profil depremTek Market tarafından belge incelemesiyle{" "}
+        Bu profil depremtek.com tarafından belge incelemesiyle{" "}
         <strong className="text-ui-fg-subtle">doğrulanmıştır</strong>. Yine de
         sözleşme öncesi yetki belgelerini ve referansları teyit etmenizi öneririz.
       </p>

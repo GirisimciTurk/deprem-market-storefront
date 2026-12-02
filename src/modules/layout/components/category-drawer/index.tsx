@@ -46,10 +46,10 @@ const MENU_GROUPS: { titleKey: string; items: NavItem[] }[] = [
     ],
   },
 ]
-// Satıcı paneli ayrı bir uygulama (satici.depremtek.market); yerelde
+// Satıcı paneli ayrı bir uygulama (satici.depremtek.com); yerelde
 // NEXT_PUBLIC_VENDOR_URL ile değiştirilir.
 export const VENDOR_PANEL_URL =
-  process.env.NEXT_PUBLIC_VENDOR_URL || "https://satici.depremtek.market"
+  process.env.NEXT_PUBLIC_VENDOR_URL || "https://satici.depremtek.com"
 
 const SINGLE_LINKS: NavItem[] = [
   { key: "trackOrder", href: "/siparis-takip" },

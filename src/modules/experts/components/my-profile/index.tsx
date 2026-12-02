@@ -302,7 +302,7 @@ export default function MyExpertProfile({
         <div className="mb-5 flex gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
           <ShieldAlert className="h-5 w-5 shrink-0" />
           <p>
-            Kartınız depremTek Market tarafından yayından kaldırıldı. Gerekçe:{" "}
+            Kartınız depremtek.com tarafından yayından kaldırıldı. Gerekçe:{" "}
             <strong>{card.hidden_reason || "belirtilmedi"}</strong>. İtiraz için{" "}
             <LocalizedClientLink href="/iletisim" className="underline">
               bize ulaşın

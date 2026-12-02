@@ -7,7 +7,7 @@ interface LogoProps {
 }
 
 /**
- * depremtek.market marka logosu — lacivert "depremtek" + gri-mavi "market"
+ * depremtek.com marka logosu — lacivert "depremtek" + gri-mavi "market"
  * wordmark'ı ve kırmızı kalp/EKG amblemi (public/images/depremtek-lockup-dark.png,
  * şeffaf zemin). Koyu renkli olduğu için BEYAZ zemin üzerinde doğrudan okunur;
  * eski gümüş lockup'ın ihtiyaç duyduğu lacivert "chip" kaldırıldı.
@@ -21,7 +21,7 @@ export default function Logo({ className = "", iconOnly = false }: LogoProps) {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src="/images/depremtek-heart.png"
-          alt="depremtek market"
+          alt="depremtek.com"
           className={`w-auto object-contain h-11 ${className}`}
           draggable={false}
         />
@@ -34,7 +34,7 @@ export default function Logo({ className = "", iconOnly = false }: LogoProps) {
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src="/images/depremtek-lockup-dark.png"
-        alt="depremtek market"
+        alt="depremtek.com"
         className={`w-auto object-contain h-11 sm:h-14 ${className}`}
         draggable={false}
       />

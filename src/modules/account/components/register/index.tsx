@@ -24,10 +24,10 @@ const Register = ({ setCurrentView }: Props) => {
       data-testid="register-page"
     >
       <h1 className="text-large-semi uppercase mb-6">
-        depremTek Market Üyesi Olun
+        depremtek.com Üyesi Olun
       </h1>
       <p className="text-center text-base-regular text-ui-fg-base mb-4">
-        depremTek Market üye profilinizi oluşturun, siparişlerinizi kolayca takip edin.
+        depremtek.com üye profilinizi oluşturun, siparişlerinizi kolayca takip edin.
       </p>
       <form className="w-full flex flex-col" action={formAction}>
         {/* Kullanıcı "giriş yapın" uyarısından geldiyse hedefi taşı: sunucu
@@ -77,7 +77,7 @@ const Register = ({ setCurrentView }: Props) => {
         </div>
         <ErrorMessage error={message} data-testid="register-error" />
         <span className="text-center text-ui-fg-base text-small-regular mt-6">
-          Hesap oluşturarak, depremTek Market{" "}
+          Hesap oluşturarak, depremtek.com{" "}
           <LocalizedClientLink
             href="/gizlilik-ve-guvenlik"
             className="underline"

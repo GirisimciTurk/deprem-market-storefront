@@ -55,7 +55,7 @@ export default async function KVKKPage() {
         <section className="bg-ui-bg-subtle p-6 rounded-lg border border-ui-border-base mb-6">
           <h2 className="text-lg font-bold text-ui-fg-base mb-3">Veri Sorumlusu Kimliği</h2>
           <p>
-            6698 sayılı Kişisel Verilerin Korunması Kanunu (&ldquo;KVKK&rdquo;) uyarınca, kişisel verileriniz veri sorumlusu sıfatıyla <strong>DEV YAPIMCILIK YAYINCILIK SAN. TİC. LTD. ŞTİ.</strong> (&ldquo;depremTek Market&rdquo; veya &ldquo;Şirket&rdquo;) tarafından aşağıda açıklanan kapsamda işlenebilecektir.
+            6698 sayılı Kişisel Verilerin Korunması Kanunu (&ldquo;KVKK&rdquo;) uyarınca, kişisel verileriniz veri sorumlusu sıfatıyla <strong>DEV YAPIMCILIK YAYINCILIK SAN. TİC. LTD. ŞTİ.</strong> (&ldquo;depremtek.com&rdquo; veya &ldquo;Şirket&rdquo;) tarafından aşağıda açıklanan kapsamda işlenebilecektir.
           </p>
           <ul className="mt-3 space-y-1 text-sm">
             <li><strong>Adres:</strong> Karşıyaka Mahallesi 612 Cadde No:50, 06830 Gölbaşı/Ankara</li>

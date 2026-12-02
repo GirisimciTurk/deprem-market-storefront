@@ -10,7 +10,7 @@ import FirmaForm from "./firma-form"
 export const metadata: Metadata = {
   title: "Firmamız Olun",
   description:
-    "Firmanızla depremTek Market'te kendi mağazanızı açın, ürünlerinizi satın. Hizmeti baştan sona siz yürütürsünüz; biz yalnızca sattığınız ürünün komisyonunu alırız.",
+    "Firmanızla depremtek.com'da kendi mağazanızı açın, ürünlerinizi satın. Hizmeti baştan sona siz yürütürsünüz; biz yalnızca sattığınız ürünün komisyonunu alırız.",
 }
 
 const STEPS = [
@@ -65,7 +65,7 @@ const BENEFITS = [
   {
     icon: "📈",
     title: "Marka Gücü & Pazarlama",
-    desc: "depremTek Market markasının güveni, kampanyalar ve bildirimlerle mağazanızın satışını büyütürsünüz.",
+    desc: "depremtek.com markasının güveni, kampanyalar ve bildirimlerle mağazanızın satışını büyütürsünüz.",
   },
 ]
 
@@ -93,7 +93,7 @@ const FAQS: FaqItem[] = [
   {
     question: "Siparişleri nasıl kargolarım?",
     answer:
-      "Gönderiyi siz yaparsınız: (1) Anlaşmalı Kargo — depremTek Market'in anlaşmalı kargosuyla gönderirsiniz, ücreti hak edişinizden düşülür; (2) Kendi Kargonuz — kendi anlaştığınız firmayla gönderirsiniz. Her iki durumda da panelden kargo firmasını ve takip numarasını girersiniz.",
+      "Gönderiyi siz yaparsınız: (1) Anlaşmalı Kargo — depremtek.com'un anlaşmalı kargosuyla gönderirsiniz, ücreti hak edişinizden düşülür; (2) Kendi Kargonuz — kendi anlaştığınız firmayla gönderirsiniz. Her iki durumda da panelden kargo firmasını ve takip numarasını girersiniz.",
   },
   {
     question: "Başvurum ne kadar sürede sonuçlanır?",
@@ -113,7 +113,7 @@ export default async function FirmaOlPage() {
         </h1>
         <div className="prose prose-slate max-w-none text-ui-fg-subtle space-y-6">
           <p>
-            Open your own store on depremTek Market and sell your products to
+            Open your own store on depremtek.com and sell your products to
             thousands of customers. You run any related service end-to-end
             yourself; we only take a commission on the products you sell. To
             apply, please email us at destek@depremtek.market.

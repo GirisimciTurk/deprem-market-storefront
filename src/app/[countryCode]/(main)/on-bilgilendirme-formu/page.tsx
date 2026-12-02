@@ -24,7 +24,7 @@ export default async function PreliminaryInfoPage() {
             This preliminary info form outlines your rights regarding purchases on our storefront.
           </p>
           <p>
-            depremtek.market is a marketplace (intermediary service provider) operated by{" "}
+            depremtek.com is a marketplace (intermediary service provider) operated by{" "}
             <strong>DEV YAPIMCILIK YAYINCILIK SAN. TİC. LTD. ŞTİ.</strong> Each product is sold by the
             store shown on the product page; the binding pre-information form and distance selling
             agreement are shown with the seller&rsquo;s details at checkout.
@@ -52,7 +52,7 @@ export default async function PreliminaryInfoPage() {
       <div className="text-ui-fg-subtle space-y-6 text-sm sm:text-base leading-relaxed">
         <section className="bg-brand-50 p-5 rounded-lg border border-brand-100 text-sm space-y-2">
           <p>
-            <strong>depremtek.market bir pazaryeridir.</strong> Platform, 6563 sayılı Elektronik
+            <strong>depremtek.com bir pazaryeridir.</strong> Platform, 6563 sayılı Elektronik
             Ticaretin Düzenlenmesi Hakkında Kanun kapsamında <strong>aracı hizmet sağlayıcı</strong>{" "}
             olarak satıcılar ile alıcıları buluşturur. Her ürünün satıcısı, ürün sayfasında adı
             gösterilen mağazadır.

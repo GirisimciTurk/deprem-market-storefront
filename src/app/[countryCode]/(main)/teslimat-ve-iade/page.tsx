@@ -24,7 +24,7 @@ export default async function TeslimatIadePage() {
             Orders are prepared and shipped by the store selling the product. You may withdraw within 14 days of delivery without giving any reason.
           </p>
           <p>
-            depremtek.market is a marketplace operated by <strong>DEV YAPIMCILIK YAYINCILIK SAN. TİC. LTD. ŞTİ.</strong>; the seller of each product is the store shown on the product page.
+            depremtek.com is a marketplace operated by <strong>DEV YAPIMCILIK YAYINCILIK SAN. TİC. LTD. ŞTİ.</strong>; the seller of each product is the store shown on the product page.
           </p>
           <p>
             Please switch to Turkish to read the detailed terms.
@@ -49,7 +49,7 @@ export default async function TeslimatIadePage() {
       <div className="text-ui-fg-subtle space-y-6 text-sm sm:text-base leading-relaxed">
         <section className="bg-brand-50 p-5 rounded-lg border border-brand-100 text-sm">
           <p>
-            <strong>depremtek.market bir pazaryeridir</strong> ve 6563 sayılı Kanun kapsamında{" "}
+            <strong>depremtek.com bir pazaryeridir</strong> ve 6563 sayılı Kanun kapsamında{" "}
             <strong>aracı hizmet sağlayıcı</strong> olarak hizmet verir. Her ürünün satıcısı, ürün
             sayfasında adı gösterilen mağazadır. Siparişinize özel Ön Bilgilendirme Formu ve Mesafeli
             Satış Sözleşmesi, ödeme adımında satıcının bilgileriyle birlikte gösterilir.

@@ -91,11 +91,11 @@ type SeoProduct = {
 }
 
 /** Ürün meta açıklaması: ürün açıklamasından; yoksa "Ürün adı – Kategori". */
-export function productMetaDescription(product: SeoProduct, siteName = "depremTek Market"): string {
+export function productMetaDescription(product: SeoProduct, siteName = "depremtek.com"): string {
   const title = (product.title || "").trim()
   const category = product.categories?.find((c) => c?.name?.trim())?.name?.trim()
   const fallback = category
-    ? `${title} – ${category} kategorisinde, ${siteName}'te.`
+    ? `${title} – ${category} kategorisinde, ${siteName}'da.`
     : `${title} – ${siteName}.`
 
   return buildMetaDescription(product.description, fallback)
@@ -116,7 +116,7 @@ export function productBrandName(product: Pick<SeoProduct, "subtitle">): string 
 export function categoryMetaDescription(category: { name?: string | null; description?: string | null }): string {
   const name = (category.name || "").trim()
   const fallback = name
-    ? `${name} kategorisindeki deprem ve afet hazırlık ürünlerini, satıcıları ve fiyatlarıyla depremTek Market'te inceleyin.`
+    ? `${name} kategorisindeki deprem ve afet hazırlık ürünlerini, satıcıları ve fiyatlarıyla depremtek.com'da inceleyin.`
     : ""
 
   return buildMetaDescription(category.description, fallback)

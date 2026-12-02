@@ -7,7 +7,7 @@ import { listSellers } from "@lib/data/sellers"
 export const metadata: Metadata = {
   title: "Mağazalar",
   description:
-    "depremTek Market satıcı mağazaları: başvurusu incelenip onaylanan firmalardan deprem hazırlık ve güvenlik ürünleri.",
+    "depremtek.com satıcı mağazaları: başvurusu incelenip onaylanan firmalardan deprem hazırlık ve güvenlik ürünleri.",
 }
 
 /**

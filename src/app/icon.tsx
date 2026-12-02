@@ -33,7 +33,7 @@ export default function Icon() {
           src={heartDataUrl}
           width={400}
           height={400}
-          alt="Depremtek market"
+          alt="depremtek.com"
         />
       </div>
     ),

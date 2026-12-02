@@ -26,7 +26,7 @@ export default function SaticiStatusClient({
           {isFirma ? "🏪 Firma Başvurum" : "🤝 Bayilik Başvurum"}
         </h1>
         <p className="text-xs text-ui-fg-muted mt-1">
-          depremTek Market{" "}
+          depremtek.com{" "}
           {isFirma ? "firma (satıcı)" : "bayilik (hizmet ortağı)"} başvurunuzun
           güncel durumu.
         </p>
@@ -133,7 +133,7 @@ export default function SaticiStatusClient({
         <div className="border border-ui-border-base bg-ui-bg-subtle rounded-2xl p-6 md:p-8 space-y-6 text-center max-w-2xl mx-auto py-12">
           <span className="text-5xl block animate-bounce">🤝</span>
           <h2 className="text-xl font-extrabold text-gray-900">
-            depremTek Market İş Ortağı Olun
+            depremtek.com İş Ortağı Olun
           </h2>
           <p className="text-xs sm:text-sm text-gray-500 max-w-md mx-auto leading-relaxed">
             Henüz bir başvurunuz yok. Size uygun modeli seçin:

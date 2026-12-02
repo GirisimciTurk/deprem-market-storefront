@@ -49,7 +49,7 @@ export default async function GizlilikGuvenlikPage() {
       <div className="text-ui-fg-subtle space-y-6 text-sm sm:text-base leading-relaxed">
         <section>
           <p>
-            <strong>depremTek Market</strong> (DEV YAPIMCILIK YAYINCILIK SAN. TİC. LTD. ŞTİ.) olarak, müşterilerimizin kişisel bilgilerinin gizliliği ve güvenliği bizler için en üst düzeyde önem taşımaktadır. Bu politika, sitemizi ziyaret ederken ve alışveriş yaparken verilerinizin nasıl korunduğunu açıklamaktadır.
+            <strong>depremtek.com</strong> (DEV YAPIMCILIK YAYINCILIK SAN. TİC. LTD. ŞTİ.) olarak, müşterilerimizin kişisel bilgilerinin gizliliği ve güvenliği bizler için en üst düzeyde önem taşımaktadır. Bu politika, sitemizi ziyaret ederken ve alışveriş yaparken verilerinizin nasıl korunduğunu açıklamaktadır.
           </p>
         </section>
 

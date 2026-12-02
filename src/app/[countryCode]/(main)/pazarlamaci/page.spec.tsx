@@ -24,8 +24,8 @@ const marketer = {
   rate_bps: 2000,
   link_months: 12,
   active: true,
-  invite_url: "https://depremtek.market/tr/firma-ol?ref=SAHA-07",
-  buyer_invite_url: "https://depremtek.market/tr/account?ref=SAHA-07",
+  invite_url: "https://depremtek.com/tr/firma-ol?ref=SAHA-07",
+  buyer_invite_url: "https://depremtek.com/tr/account?ref=SAHA-07",
 }
 
 const program = {

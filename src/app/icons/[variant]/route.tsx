@@ -53,7 +53,7 @@ export async function GET(
           src={heartDataUrl}
           width={imgSize}
           height={imgSize}
-          alt="Depremtek market"
+          alt="depremtek.com"
         />
       </div>
     ),

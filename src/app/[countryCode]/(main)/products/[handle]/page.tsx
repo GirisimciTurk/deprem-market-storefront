@@ -58,7 +58,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   }
 
   const t = await getTranslations("metadata")
-  // Kök düzenin şablonu ("%s | depremTek Market") markayı <title>'a kendisi
+  // Kök düzenin şablonu ("%s | depremtek.com") markayı <title>'a kendisi
   // ekler; openGraph başlığı şablondan geçmez, markayı kendisi taşır.
   // Ürün açıklamasından ~155 karakter; açıklama yoksa "Ürün – Kategori".
   const description = productMetaDescription(product, t("siteName"))

@@ -21,21 +21,21 @@ export default async function HakkimizdaPage() {
         </h1>
         <div className="prose prose-slate max-w-none text-ui-fg-subtle space-y-6">
           <p>
-            depremTek Market offers premium-quality emergency kits and survival equipment to keep families and institutions safe before, during and after critical seismic events.
+            depremtek.com offers premium-quality emergency kits and survival equipment to keep families and institutions safe before, during and after critical seismic events.
           </p>
           <h2 className="text-xl font-bold text-ui-fg-base">Part of the Girişimci Türk Ecosystem</h2>
           <p>
-            depremTek Market is the official e-commerce affiliate of the <strong>Earthquake Technologies</strong> project, run within <strong>Girişimci Türk</strong>.
+            depremtek.com is the official e-commerce affiliate of the <strong>Earthquake Technologies</strong> project, run within <strong>Girişimci Türk</strong>.
           </p>
           <p>
-            Earthquake Technologies develops solutions used before, during and after earthquakes with one goal: surviving the anticipated major Istanbul earthquake with <strong>zero casualties</strong>. It turns the domestic, innovative solutions built by engineers into real products — and depremTek Market is the e-commerce arm that brings them to you.
+            Earthquake Technologies develops solutions used before, during and after earthquakes with one goal: surviving the anticipated major Istanbul earthquake with <strong>zero casualties</strong>. It turns the domestic, innovative solutions built by engineers into real products — and depremtek.com is the e-commerce arm that brings them to you.
           </p>
           <div className="flex flex-wrap items-center gap-x-2 gap-y-2 text-sm bg-ui-bg-subtle border border-ui-border-base rounded-xl px-4 py-3 not-prose">
             <a href="https://girisimciturk.com" target="_blank" rel="noreferrer" className="font-bold text-ui-fg-base hover:text-brand-600">Girişimci Türk</a>
             <span className="text-ui-fg-muted">›</span>
             <a href="https://girisimciturk.com/ekyp/deprem-teknolojileri/" target="_blank" rel="noreferrer" className="font-bold text-ui-fg-base hover:text-brand-600">Earthquake Technologies</a>
             <span className="text-ui-fg-muted">›</span>
-            <span className="font-bold text-brand-600">depremTek Market</span>
+            <span className="font-bold text-brand-600">depremtek.com</span>
           </div>
           <p className="text-xs text-ui-fg-muted">
             Operated by <strong>DEV YAPIMCILIK YAYINCILIK SAN. TİC. LTD. ŞTİ.</strong>
@@ -58,7 +58,7 @@ export default async function HakkimizdaPage() {
         <div className="relative z-10">
           <span className="text-brand-200 text-xs font-semibold tracking-wider uppercase bg-brand-900/50 px-3 py-1 rounded-full border border-brand-700/50">Biz Kimiz?</span>
           <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight mt-4 mb-2">
-            depremTek Market
+            depremtek.com
           </h1>
           <p className="text-brand-100 text-sm sm:text-base max-w-xl">
             Güvenli yarınlar ve afet bilinci yüksek bir toplum için, deprem hazırlığında en güvenilir ortağınızız.
@@ -70,7 +70,7 @@ export default async function HakkimizdaPage() {
         <section>
           <h2 className="text-xl font-bold text-ui-fg-base mb-3 border-b pb-2">Misyonumuz</h2>
           <p>
-            depremTek Market olarak, Türkiye'nin deprem kuşağında yer alan bir ülke olduğu gerçeğinden yola çıkarak, her hanenin ve iş yerinin deprem ile diğer doğal afetlere karşı hazırlıklı olmasını sağlamayı kendimize görev ediniyoruz. En kritik ilk 72 saatte hayatta kalmayı ve ihtiyaç duyulan malzemelere erişimi kolaylaştırmak için çalışıyoruz.
+            depremtek.com olarak, Türkiye'nin deprem kuşağında yer alan bir ülke olduğu gerçeğinden yola çıkarak, her hanenin ve iş yerinin deprem ile diğer doğal afetlere karşı hazırlıklı olmasını sağlamayı kendimize görev ediniyoruz. En kritik ilk 72 saatte hayatta kalmayı ve ihtiyaç duyulan malzemelere erişimi kolaylaştırmak için çalışıyoruz.
           </p>
         </section>
 
@@ -107,10 +107,10 @@ export default async function HakkimizdaPage() {
         <section>
           <h2 className="text-xl font-bold text-ui-fg-base mb-3 border-b pb-2">Girişimci Türk Ekosistemi</h2>
           <p className="mb-4">
-            depremTek Market, <strong>Girişimci Türk</strong> çatısı altında yürütülen <strong>Deprem Teknolojileri</strong> projesinin resmi e-ticaret iştirakidir.
+            depremtek.com, <strong>Girişimci Türk</strong> çatısı altında yürütülen <strong>Deprem Teknolojileri</strong> projesinin resmi e-ticaret iştirakidir.
           </p>
           <p className="mb-5">
-            Deprem Teknolojileri; beklenen büyük İstanbul depreminden <strong>sıfır kayıpla çıkmak</strong> hedefiyle, depremin öncesinde, sırasında ve sonrasında kullanılan teknolojileri geliştirir. Mühendislerin ürettiği yerli ve yenilikçi çözümleri girişimcilerle buluşturarak ürüne dönüştürür. <strong>depremTek Market</strong>, bu çözümleri ve afet hazırlık ekipmanlarını sizinle buluşturan e-ticaret koludur.
+            Deprem Teknolojileri; beklenen büyük İstanbul depreminden <strong>sıfır kayıpla çıkmak</strong> hedefiyle, depremin öncesinde, sırasında ve sonrasında kullanılan teknolojileri geliştirir. Mühendislerin ürettiği yerli ve yenilikçi çözümleri girişimcilerle buluşturarak ürüne dönüştürür. <strong>depremtek.com</strong>, bu çözümleri ve afet hazırlık ekipmanlarını sizinle buluşturan e-ticaret koludur.
           </p>
 
           {/* Ekosistem hiyerarşisi */}
@@ -119,7 +119,7 @@ export default async function HakkimizdaPage() {
             <span className="text-ui-fg-muted">›</span>
             <a href="https://girisimciturk.com/ekyp/deprem-teknolojileri/" target="_blank" rel="noreferrer" className="font-bold text-ui-fg-base hover:text-brand-600">Deprem Teknolojileri</a>
             <span className="text-ui-fg-muted">›</span>
-            <span className="font-bold text-brand-600">depremTek Market</span>
+            <span className="font-bold text-brand-600">depremtek.com</span>
           </div>
 
           <p className="text-xs text-ui-fg-muted">

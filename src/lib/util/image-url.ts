@@ -2,7 +2,7 @@
 // internet sağlayıcılarınca SNI bazlı TCP RST ile engellenebiliyor → görseller
 // tarayıcıda "ERR_CONNECTION_RESET" verip görünmüyor. Çözüm: bu URL'leri kendi
 // alan adımızdaki nginx /r2/ reverse-proxy'si üzerinden sun
-// (api.depremtek.market TR'den erişilebilir). Bu yardımcı, hem mevcut hem
+// (api.depremtek.com TR'den erişilebilir). Bu yardımcı, hem mevcut hem
 // gelecekteki r2.dev görsel URL'lerini render anında erişilebilir hâle getirir.
 const R2_PUBLIC_HOST = "pub-972575e25eda4755b1250ca6be181153.r2.dev"
 

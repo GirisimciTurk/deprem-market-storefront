@@ -28,7 +28,7 @@ const SHOPPING_FAQS: FaqItem[] = [
     question:
       "Ürünlerinizin kalitesi ve sertifikaları hakkında bilgi alabilir miyim?",
     answer:
-      "depremTek Market bir pazaryeridir; ürünler ilgili mevzuata uygun olarak satıcılar tarafından sunulur. Satıcının ürüne eklediği sertifika ve belge bilgileri ürün sayfasında gösterilir. Bir ürünün belgeleri hakkında ayrıntı almak için ürün sayfasındaki soru-cevap bölümünden satıcıya sorabilirsiniz.",
+      "depremtek.com bir pazaryeridir; ürünler ilgili mevzuata uygun olarak satıcılar tarafından sunulur. Satıcının ürüne eklediği sertifika ve belge bilgileri ürün sayfasında gösterilir. Bir ürünün belgeleri hakkında ayrıntı almak için ürün sayfasındaki soru-cevap bölümünden satıcıya sorabilirsiniz.",
   },
   {
     question: "İptal, iade ve değişim süreçleri nasıl işlemektedir?",

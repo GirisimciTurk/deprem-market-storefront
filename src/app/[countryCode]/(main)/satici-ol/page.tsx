@@ -62,7 +62,7 @@ const BENEFITS = [
   {
     icon: "📈",
     title: "Marka Gücü & Güven",
-    desc: "depremTek Market markasının güveniyle daha fazla müşteriye ve işe ulaşırsınız.",
+    desc: "depremtek.com markasının güveniyle daha fazla müşteriye ve işe ulaşırsınız.",
   },
   {
     icon: "🛟",
@@ -115,7 +115,7 @@ export default async function SaticiOlPage() {
         </h1>
         <div className="prose prose-slate max-w-none text-ui-fg-subtle space-y-6">
           <p>
-            Join depremTek Market as a service partner: you provide the service,
+            Join depremtek.com as a service partner: you provide the service,
             we find you customers and route matching requests to you. To apply,
             please email us at destek@depremtek.market.
           </p>

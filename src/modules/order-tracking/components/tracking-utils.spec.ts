@@ -179,7 +179,7 @@ describe("toTrackingView — misafir sipariş takibi yanıtı", () => {
     stage_label: "Teslim Edildi",
     seller_shipments: [
       {
-        seller_name: "depremTek Market",
+        seller_name: "depremtek.com",
         seller_handle: "depremtek",
         stage: "delivered",
         stage_label: "Teslim Edildi",

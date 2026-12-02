@@ -124,7 +124,7 @@ const nextConfig = {
       // gobit'e taşınan ürün görselleri canlı arka ucun /r2 vekili üzerinden.
       {
         protocol: "https",
-        hostname: "api.depremtek.market",
+        hostname: "api.depremtek.com",
         pathname: "/r2/**",
       },
       // Cloudflare R2 public bucket (toReachableImageUrl normalize etmezse doğrudan).

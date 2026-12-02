@@ -41,7 +41,7 @@ const ProductInfo = async ({ product }: ProductInfoProps) => {
             </span>
           ) : (
             <span className="font-bold text-brand-600 tracking-wide">
-              depremTek Market
+              depremtek.com
             </span>
           )}
           {product.collection && (

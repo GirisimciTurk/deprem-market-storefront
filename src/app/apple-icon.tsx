@@ -33,7 +33,7 @@ export default function AppleIcon() {
           src={heartDataUrl}
           width={140}
           height={140}
-          alt="Depremtek market"
+          alt="depremtek.com"
         />
       </div>
     ),

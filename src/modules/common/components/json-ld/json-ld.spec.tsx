@@ -10,7 +10,7 @@ function offer(variants: Record<string, unknown>[]) {
   const { container } = render(
     <ProductJsonLd
       product={{ id: "prod_1", title: "Koruyucu Kask", variants } as unknown as StoreProduct}
-      url="https://depremtek.market/tr/products/koruyucu-kask"
+      url="https://depremtek.com/tr/products/koruyucu-kask"
     />
   )
   const script = container.querySelector('script[type="application/ld+json"]')
@@ -44,7 +44,7 @@ function jsonLd(product: Record<string, unknown>) {
   const { container } = render(
     <ProductJsonLd
       product={{ id: "prod_1", title: "Koruyucu Kask", variants: [], ...product } as unknown as StoreProduct}
-      url="https://depremtek.market/tr/products/koruyucu-kask"
+      url="https://depremtek.com/tr/products/koruyucu-kask"
     />
   )
   return JSON.parse(container.querySelector('script[type="application/ld+json"]')!.innerHTML)
@@ -58,7 +58,7 @@ describe("ürün JSON-LD'sinin markası ve satıcısı", () => {
   it("marka yoksa brand alanını hiç yazmaz (mağaza adını marka diye yazmaz)", () => {
     const ld = jsonLd({ subtitle: null })
     expect(ld).not.toHaveProperty("brand")
-    expect(JSON.stringify(ld)).not.toContain("depremTek Market")
+    expect(JSON.stringify(ld)).not.toContain('"depremtek.com"')
     expect(jsonLd({ subtitle: "   " })).not.toHaveProperty("brand")
   })
 

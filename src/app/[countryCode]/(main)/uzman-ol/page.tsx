@@ -68,7 +68,7 @@ const BENEFITS = [
   {
     icon: "📈",
     title: "İtibar & Görünürlük",
-    desc: "depremTek Market'in güveni ve içerik motoruyla uzmanlığınızı geniş kitleye duyurun.",
+    desc: "depremtek.com'un güveni ve içerik motoruyla uzmanlığınızı geniş kitleye duyurun.",
   },
 ]
 

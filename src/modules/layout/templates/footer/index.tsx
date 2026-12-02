@@ -174,7 +174,7 @@ export default async function Footer() {
         <div className="flex flex-col gap-y-4 md:flex-row w-full mb-8 justify-between items-center text-ui-fg-muted border-t border-ui-border-base pt-6">
           <div className="flex flex-col gap-y-1">
             <Text className="txt-compact-small">
-              © {new Date().getFullYear()} depremTek Market. Tüm hakları saklıdır.
+              © {new Date().getFullYear()} depremtek.com. Tüm hakları saklıdır.
             </Text>
             <span className="text-xs text-ui-fg-subtle">
               Bu e-ticaret sitesi bir <strong>DEV YAPIMCILIK YAYINCILIK SAN. TİC. LTD. ŞTİ.</strong> iştirakidir.
