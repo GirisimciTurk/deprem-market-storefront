@@ -1,0 +1,225 @@
+/* "Daha fazla hizmet, ürün ve iş fırsatları" şeridi — girisimcifest.com'daki şeridin aynısı (bkz. SiteLogos.tsx).
+   Renkler ve genişlik siteye göre --eko-* değişkenleriyle değişir; varsayılanlar gFest'teki değerler. */
+.section {
+  --eko-accent: #38b8f0;
+  --eko-accent-ink: #086a99;
+  --eko-ink: #0b0d16;
+  --eko-ink-2: #4a4858;
+  --eko-ink-3: #5a5868;
+  --eko-line: #d6d3cc;
+  --eko-wrap: 1360px;
+  --eko-pad: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  /* Üst boşluk varsayılan olarak yok (önceki bölümün alt boşluğu yeter); farklı zeminli bir bölümden sonra --eko-top verilir */
+  padding: var(--eko-top, 0px) 0 var(--eko-bottom, clamp(64px, 8vw, 104px));
+}
+
+.wrap {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--eko-wrap);
+  margin: 0 auto;
+  padding: 0 var(--eko-pad);
+}
+
+/* Küçük, büyük harfli üst başlık (gFest'teki .eyebrow) */
+.title {
+  margin: 0;
+  font-family: var(--eko-font-heading, inherit);
+  font-size: 13px;
+  line-height: 1.4;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--eko-accent-ink);
+}
+
+.belt {
+  position: relative;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 6%,
+    #000 94%,
+    transparent
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 6%,
+    #000 94%,
+    transparent
+  );
+}
+
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.track {
+  display: flex;
+  width: max-content;
+  animation: marquee 46s linear infinite;
+}
+
+.belt:hover .track,
+.belt:focus-within .track {
+  animation-play-state: paused;
+}
+
+/* Şeridin bir yarısı; soldaki boşluk listenin tarayıcı varsayılanı (gFest'teki gibi) */
+.row {
+  display: flex;
+  gap: 16px;
+  margin: 0;
+  padding: 0 16px 0 40px;
+  list-style: none;
+}
+
+.still {
+  display: none;
+  box-sizing: border-box;
+  max-width: var(--eko-wrap);
+  margin: 0 auto;
+  padding: 0 var(--eko-pad);
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px;
+  list-style: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .belt {
+    display: none;
+  }
+  .still {
+    display: flex;
+  }
+}
+
+/* Logo kartı 272×208, logo 96 px; üzerine gelince kalkar, kenarı vurgu rengine döner, gölge alır */
+.tile {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  width: 272px;
+  height: 208px;
+  padding: 0 18px;
+  border: 1px solid var(--eko-line);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--eko-ink);
+  text-decoration: none;
+  transition: transform 0.3s, border-color 0.3s, box-shadow 0.3s;
+}
+
+.tile:hover,
+.tile:focus-visible {
+  border-color: var(--eko-accent);
+  box-shadow: 0 14px 30px -18px color-mix(in srgb, var(--eko-accent) 70%, transparent);
+  transform: translateY(-2px);
+  color: var(--eko-ink);
+}
+
+.logo {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 96px;
+  transition: transform 0.3s;
+}
+
+.tile:hover .logo,
+.tile:focus-visible .logo {
+  transform: scale(1.05);
+}
+
+.img {
+  display: block;
+  width: auto;
+  height: 96px;
+  max-width: 100%;
+  object-fit: contain;
+}
+
+.imgBig {
+  height: 112px;
+}
+
+.caption {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  text-align: center;
+}
+
+.name {
+  font-size: 15px;
+  line-height: 1.3;
+  font-weight: 700;
+  color: var(--eko-ink-2);
+  transition: color 0.3s;
+}
+
+.tile:hover .name,
+.tile:focus-visible .name {
+  color: var(--eko-accent-ink);
+}
+
+.note {
+  font-size: 13px;
+  line-height: 1.3;
+  font-weight: 600;
+  color: var(--eko-ink-3);
+}
+
+/* Avristan'ın resim logosu yok: sitesindeki gibi yazı */
+.avristan {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-right: -0.4em;
+  font-size: 30px;
+  line-height: 1;
+  font-weight: 800;
+  letter-spacing: 0.4em;
+  color: #02a2e9;
+}
+
+.avristan span {
+  margin-right: -0.4em;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: #64748b;
+}
+
+/* Girişimci Fest: sitesindeki yazı logosu (GİRİŞİMCİFEST, "FEST" kırmızı) */
+.fest {
+  font-size: 30px;
+  line-height: 1;
+  font-weight: 900;
+  font-stretch: 80%;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  color: #0b0d16;
+}
+
+.fest b {
+  font-weight: 900;
+  color: #d41c26;
+}
