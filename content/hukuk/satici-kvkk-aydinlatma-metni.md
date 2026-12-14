@@ -1,5 +1,5 @@
 ---
-baslik: "Satıcı KVKK Aydınlatma Metni ve Açık Rıza Beyanı"
+baslik: "Satıcı KVKK Aydınlatma Metni"
 surum: 2026-12-14
 ---
 
@@ -89,23 +89,10 @@ KVKK’nın 11. maddesi uyarınca Şirketimize başvurarak; kişisel verileriniz
 
 Taleplerinizi, kimliğinizi tevsik edici belgelerle birlikte **bilgi@depremtek.com** e-posta adresine veya Şirketimizin yukarıda belirtilen posta adresine yazılı olarak iletebilirsiniz.
 
-[    ]     **Satıcı Aydınlatma Metni'ni okudum ve anladım.**
+## Ticari Elektronik İleti İzni
 
+Ticari elektronik ileti (e-posta, telefon araması, WhatsApp) yalnızca, bu Aydınlatma Metni'nin onayından **ayrı olarak** ve isteğe bağlı şekilde izin vermeniz hâlinde gönderilir. İzin vermemeniz satıcı başvurunuzu ve sözleşme ilişkisini etkilemez; verdiğiniz izni her iletideki ret bağlantısıyla veya **bilgi@depremtek.com** adresine yazarak dilediğiniz zaman geri alabilirsiniz.
 
-## Açık Rıza Beyanı (İsteğe Bağlı)
-
-**DEV YAPIMCILIK YAYINCILIK SAN. TİC. LTD. ŞTİ.** (“depremtek.com”) tarafından tarafıma sunulan **Satıcı / İş Ortağı Kişisel Verilerin Korunması Aydınlatma Metni**’ni okudum ve anladım.
-
-6698 sayılı Kişisel Verilerin Korunması Kanunu (“KVKK”) kapsamında, sözleşmenin ifası ve kanuni yükümlülükler dışındaki aşağıdaki faaliyetler için kişisel verilerimin işlenmesine **özgür irademle** onay veriyorum:
-
-**Ticari Elektronik İleti ve Pazarlama İzni (İsteğe Bağlı):**
-
-Kimlik ve iletişim bilgilerimin (ad, soyad, telefon numarası, e-posta adresi); depremtek.com ve bağlı bulunduğu **Girişimci Türk / Deprem Teknolojileri** ekosistemi (Girişimcifest, fuar organizasyonları, yeni pazaryeri kampanyaları ve eğitim duyuruları) tarafından sunulan hizmet, iş birliği fırsatları ve tanıtımlara ilişkin ticari elektronik ileti (e-posta, telefon araması, WhatsApp) gönderilmesi amacıyla işlenmesine ve ileti gönderim hizmeti sağlayıcılarına aktarılmasına açık rıza veriyorum.
-
-- **[ ] Kabul Ediyorum**
-
-- **[ ] Kabul Etmiyorum**
-
-Yurt dışına aktarımlar açık rızaya değil, Aydınlatma Metni'nde açıklanan KVKK md. 9 güvencelerine dayanır; bu nedenle ayrıca onayınız istenmez.
+Yurt dışına aktarımlar açık rızaya değil, yukarıda açıklanan KVKK md. 9 güvencelerine dayanır; bu nedenle ayrıca onayınız istenmez.
 
 Satıcı / yetkili adı soyadı, firma unvanı, tarih ve elektronik onay kaydı başvuru sırasında sistemde saklanır.
