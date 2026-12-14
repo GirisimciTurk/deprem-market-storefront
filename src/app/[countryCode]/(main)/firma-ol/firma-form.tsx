@@ -5,6 +5,7 @@ import { listSellerContracts, submitApplication } from "@lib/data/reseller"
 import { foldRefCode, isRefCode, useRefCode } from "@lib/hooks/use-ref-code"
 import SellerContracts, { SellerContract } from "@modules/common/components/seller-contracts"
 import KvkkNotice from "@modules/common/components/kvkk-notice"
+import MarketingConsent from "@modules/common/components/marketing-consent"
 
 /**
  * Firma (satıcı) başvuru formu (/firma-ol) — "Firmamız Ol": kendi mağazasında
@@ -46,6 +47,8 @@ export default function FirmaForm() {
 
   const [contracts, setContracts] = useState<SellerContract[]>([])
   const [accepted, setAccepted] = useState(false)
+  // Ticari elektronik ileti izni: sözleşmeden ayrı, isteğe bağlı, işaretsiz başlar.
+  const [marketingConsent, setMarketingConsent] = useState(false)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
 
   useEffect(() => {
@@ -93,6 +96,7 @@ export default function FirmaForm() {
           .filter(Boolean)
           .join("\n"),
         contracts,
+        marketingConsent,
       })
       if (!res.success) {
         setErrorMessage(res.error)
@@ -112,6 +116,7 @@ export default function FirmaForm() {
         taxOffice: "",
       })
       setDialCode("+90")
+      setMarketingConsent(false)
     } catch (err) {
       console.error("Failed to submit firma application", err)
       setStatus("error")
@@ -330,6 +335,12 @@ export default function FirmaForm() {
         setAccepted={setAccepted}
         disabled={status === "loading"}
         title="Firma Sözleşmeleri"
+      />
+
+      <MarketingConsent
+        checked={marketingConsent}
+        onChange={setMarketingConsent}
+        disabled={status === "loading"}
       />
 
       <button

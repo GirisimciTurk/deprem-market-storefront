@@ -91,7 +91,7 @@ Taleplerinizi, kimliğinizi tevsik edici belgelerle birlikte **bilgi@depremtek.c
 
 ## Ticari Elektronik İleti İzni
 
-Ticari elektronik ileti (e-posta, telefon araması, WhatsApp) yalnızca, bu Aydınlatma Metni'nin onayından **ayrı olarak** ve isteğe bağlı şekilde izin vermeniz hâlinde gönderilir. İzin vermemeniz satıcı başvurunuzu ve sözleşme ilişkisini etkilemez; verdiğiniz izni her iletideki ret bağlantısıyla veya **bilgi@depremtek.com** adresine yazarak dilediğiniz zaman geri alabilirsiniz.
+Ticari elektronik ileti (e-posta, telefon araması, WhatsApp) yalnızca, bu Aydınlatma Metni'nin onayından **ayrı olarak** ve isteğe bağlı şekilde izin vermeniz hâlinde gönderilir. İzin vermemeniz satıcı başvurunuzu ve sözleşme ilişkisini etkilemez; verdiğiniz izni her iletideki ret bağlantısıyla, satıcı panelindeki ayarlardan veya **bilgi@depremtek.com** adresine yazarak dilediğiniz zaman geri alabilirsiniz.
 
 Yurt dışına aktarımlar açık rızaya değil, yukarıda açıklanan KVKK md. 9 güvencelerine dayanır; bu nedenle ayrıca onayınız istenmez.
 

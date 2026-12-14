@@ -5,6 +5,7 @@ import { listSellerContracts, submitApplication } from "@lib/data/reseller"
 import { foldRefCode, isRefCode, useRefCode } from "@lib/hooks/use-ref-code"
 import SellerContracts, { SellerContract } from "@modules/common/components/seller-contracts"
 import KvkkNotice from "@modules/common/components/kvkk-notice"
+import MarketingConsent from "@modules/common/components/marketing-consent"
 
 /**
  * Bayilik (hizmet ortaklığı) başvuru formu (/satici-ol). Firma formuyla aynı
@@ -46,6 +47,8 @@ export default function ResellerForm() {
   // Pazaryeri sözleşmeleri — başvuru öncesi okunup kabul edilmesi gerekir.
   const [contracts, setContracts] = useState<SellerContract[]>([])
   const [accepted, setAccepted] = useState(false)
+  // Ticari elektronik ileti izni: sözleşmeden ayrı, isteğe bağlı, işaretsiz başlar.
+  const [marketingConsent, setMarketingConsent] = useState(false)
 
   useEffect(() => {
     listSellerContracts()
@@ -94,6 +97,7 @@ export default function ResellerForm() {
           .filter(Boolean)
           .join("\n"),
         contracts: contracts.length > 0 && accepted ? contracts : [],
+        marketingConsent,
       })
       if (!res.success) {
         setErrorMessage(res.error)
@@ -113,6 +117,7 @@ export default function ResellerForm() {
         taxOffice: "",
       })
       setDialCode("+90")
+      setMarketingConsent(false)
     } catch (err) {
       console.error("Failed to submit seller application", err)
       setStatus("error")
@@ -329,6 +334,12 @@ export default function ResellerForm() {
         contracts={contracts}
         accepted={accepted}
         setAccepted={setAccepted}
+        disabled={status === "loading"}
+      />
+
+      <MarketingConsent
+        checked={marketingConsent}
+        onChange={setMarketingConsent}
         disabled={status === "loading"}
       />
 

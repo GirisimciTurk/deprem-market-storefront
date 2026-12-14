@@ -46,6 +46,8 @@ export async function submitApplication(input: {
   /** Pazarlamacı referans kodu; onaylanınca satıcı o pazarlamacıya bağlanır. */
   refCode?: string
   contracts: SellerContract[]
+  /** Ticari elektronik ileti izni: sözleşmelerden ayrı ve isteğe bağlı. */
+  marketingConsent?: boolean
 }): Promise<{ success: boolean; error: string | null }> {
   // Sözleşme kabulünün kanıtı ziyaretçinin adresi ve tarayıcısıdır: bu sunucu
   // isteği vekil olarak ilettiği için onları gobit'e geçirir (gobit güvendiği
@@ -74,6 +76,7 @@ export async function submitApplication(input: {
         ref_code: input.refCode ?? "",
         contract_accepted: input.contracts.length > 0,
         contract_version: input.contracts.map((c) => `${c.id}:v${c.version}`).join(","),
+        marketing_consent: input.marketingConsent === true,
       },
     })
     return { success: true, error: null }

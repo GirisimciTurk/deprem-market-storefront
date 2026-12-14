@@ -140,6 +140,37 @@ describe("ResellerForm Component (Bayimiz Olun)", () => {
     )
   })
 
+  it("offers the marketing consent unticked, optional and apart from the contracts", async () => {
+    submitApplication.mockResolvedValue({ success: true, error: null })
+
+    render(<ResellerForm />)
+    const box = screen.getByRole("checkbox", { name: /ticari elektronik ileti gönderilmesine izin veriyorum/i })
+    expect(box).not.toBeChecked()
+    expect(box).not.toBeRequired()
+    expect(screen.getByTestId("marketing-consent")).toHaveTextContent("(İsteğe bağlı)")
+    expect(screen.getByRole("link", { name: "Satıcı KVKK Aydınlatma Metni" })).toHaveAttribute(
+      "href",
+      "/tr/sozlesmeler/satici-kvkk-aydinlatma-metni"
+    )
+
+    // İşaretlenmeden de başvuru gider; izin yok olarak.
+    fillRequiredFields()
+    fireEvent.click(screen.getByRole("button", { name: /Gönder/i }))
+    expect(await screen.findByText("Başvurunuz Alındı!")).toBeInTheDocument()
+    expect(submitApplication.mock.calls[0][0].marketingConsent).toBe(false)
+  })
+
+  it("sends the marketing consent when ticked", async () => {
+    submitApplication.mockResolvedValue({ success: true, error: null })
+
+    render(<ResellerForm />)
+    fillRequiredFields()
+    fireEvent.click(screen.getByRole("checkbox", { name: /ticari elektronik ileti/i }))
+    fireEvent.click(screen.getByRole("button", { name: /Gönder/i }))
+    expect(await screen.findByText("Başvurunuz Alındı!")).toBeInTheDocument()
+    expect(submitApplication.mock.calls[0][0].marketingConsent).toBe(true)
+  })
+
   it("should show the error screen when the request fails", async () => {
     submitApplication.mockResolvedValue({ success: false, error: "Vergi numarası ya da TC kimlik numarası geçerli değil." })
     vi.spyOn(console, "error").mockImplementation(() => {})
