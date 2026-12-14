@@ -2,7 +2,7 @@
 title: "How to Prepare an Earthquake Kit? Complete Guide"
 description: "The first 72 hours after a disaster are critical. In this guide, we list everything that should be in your emergency earthquake bag step by step."
 date: "2026-06-05"
-author: "Ahmet Yilmaz, Disaster Volunteer"
+author: "depremtek.com Editor"
 image: "/images/blog/deprem-cantasi.png"
 related_products: ["profesyonel-deprem-cantasi", "mini-deprem-cantasi", "sarj-edilebilir-fener", "ilk-yardim-kiti"]
 ---

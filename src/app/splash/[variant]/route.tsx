@@ -46,7 +46,7 @@ export async function GET(
         }}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={SHIELD_ANY_DATAURL} width={logo} height={logo} alt="depremTek" />
+        <img src={SHIELD_ANY_DATAURL} width={logo} height={logo} alt="depremtek.com" />
         <div
           style={{
             display: "flex",

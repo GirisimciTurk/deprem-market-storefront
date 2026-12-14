@@ -1,9 +1,9 @@
 {
   "hero": {
     "title": "Deprem Hazırlık Market",
-    "subtitle": "Güvenli yarınlar için bugünden hazırlanın. depremTek güvencesiyle, uluslararası standartlara uygun sertifikalı acil durum ve deprem hazırlık setleri.",
+    "subtitle": "Güvenli yarınlar için bugünden hazırlanın. Acil durum ve deprem hazırlık ürünlerini sunan mağazalar depremtek.com'da; satıcının eklediği sertifika ve belgeler ürün sayfasında gösterilir.",
     "cta": "Setleri Keşfet",
-    "affiliateBadge": "Deprem Teknolojileri Resmi İştiraki",
+    "affiliateBadge": "Deprem Teknolojileri Projesinin Pazaryeri",
     "titleLead": "Deprem Hazırlık",
     "titleHighlight": "Market",
     "ctaSecondary": "Projeyi İncele",
@@ -12,7 +12,7 @@
     "sliderDots": "Görseller",
     "sliderGoTo": "{n}. görsel",
     "sliderTitleLead": "1.5 milyon riskli konut, 4.5 milyon insan için",
-    "sliderTitleHighlight": "tek çare güçlendirme."
+    "sliderTitleHighlight": "mutlak çözüm: güçlendirme."
   },
   "nav": {
     "menu": "Menü",
@@ -21,16 +21,16 @@
     "loginLabel": "Giriş Yap",
     "favoritesLabel": "Favoriler",
     "cartLabel": "Sepet",
-    "dealerMenu": "Bayimiz ol",
-    "dealerJoin": "Bayimiz ol",
+    "dealerMenu": "Bayimiz Ol",
+    "dealerJoin": "Bayimiz Ol",
     "dealerJoinDesc": "Başvur, hizmet ortağımız ol",
     "dealerFind": "Bayi bul",
     "dealerFindDesc": "Doğrulanmış bayi mağazalarını keşfet",
-    "firmaMenu": "Firma Gir"
+    "firmaMenu": "Firma Girişi"
   },
   "footer": {
-    "affiliateLabel": "Bir Girişimci Türk Ekosistemi İştiraki",
-    "affiliateNote": "depremtek.com, Girişimci Türk çatısı altındaki Deprem Teknolojileri projesinin resmi e-ticaret iştirakidir. Mühendislik çözümlerini ürüne dönüştürerek afet hazırlığını herkes için erişilebilir kılıyoruz.",
+    "affiliateLabel": "Girişimci Türk Ekosisteminden",
+    "affiliateNote": "depremtek.com, Girişimci Türk ekosistemindeki Deprem Teknolojileri projesinin pazaryeridir ve DEV YAPIMCILIK YAYINCILIK SAN. TİC. LTD. ŞTİ. tarafından işletilmektedir. Afet hazırlık ürünlerini ve hizmetlerini sunan mağazaları tek çatı altında buluşturuyoruz.",
     "paymentMethods": "Ödeme Yöntemleri",
     "securePayment": "iyzico ile güvenli ödeme",
     "etbisLabel": "ETBİS Kayıtlı İşyeri"
@@ -60,24 +60,24 @@
   },
   "homeFeatures": {
     "eyebrow": "Neden Biz?",
-    "heading": "Afete Hazırlıkta depremTek Mühendislik Güvencesi",
-    "subheading": "Her an hazır olmak, can kurtarmak demektir. Ürünlerimiz sıradan malzemeler değil, afet anında ihtiyaç duyacağınız özel dayanımlı ekipmanlardır.",
-    "card1Title": "Mühendislik & Güvenlik",
-    "card1Desc": "Deprem Teknolojileri mühendisleri tarafından incelenmiş, yapısal ve yaşamsal güvenliğe uygun ürünler.",
+    "heading": "Afete Hazırlık İçin depremtek.com",
+    "subheading": "Her an hazır olmak, can kurtarmak demektir. Afet anında ihtiyaç duyacağınız ekipmanları, onları sunan mağazaların ürünlerini karşılaştırarak seçebilirsiniz.",
+    "card1Title": "Şeffaf Ürün Bilgisi",
+    "card1Desc": "Her ürünün satıcısı, özellikleri ve satıcının eklediği belgeler ürün sayfasında açıkça gösterilir.",
     "card2Title": "Özenli Paketleme & Sevkiyat",
     "card2Desc": "Siparişleriniz satıcı tarafından özenle paketlenip kargoya verilir; tahmini süre ürün sayfasında belirtilir.",
-    "card3Title": "Sertifikalı Standartlar",
-    "card3Desc": "AFAD, Kızılay ve uluslararası insani yardım standartlarına uygun, dayanıklılık testlerinden geçmiş ekipmanlar.",
-    "card4Title": "7/24 Kurumsal Destek",
+    "card3Title": "Belgeler ve Doğrulanmış Rozeti",
+    "card3Desc": "Satıcının eklediği sertifika ve belgeler ürün sayfasında gösterilir; platform tarafından incelenenler “Doğrulanmış” rozetiyle işaretlenir.",
+    "card4Title": "Kurumsal Destek",
     "card4Desc": "Hem bireysel ihtiyaçlar hem de şirketler/siteler için toplu afet hazırlık projelerinde danışmanlık."
   },
   "homeCorporate": {
     "badge": "MİSYONUMUZ & VİZYONUMUZ",
     "heading": "BÜYÜK İSTANBUL DEPREMİNDEN SIFIR KAYIPLA ÇIKMAK",
-    "description": "<strong>depremtek.com</strong>, Girişimci Türk çatısı altındaki <strong>Deprem Teknolojileri</strong> projesinin (depremtek.com) resmi e-ticaret iştirakidir. Mühendislerin geliştirdiği yerli ve yenilikçi afet çözümlerini ürüne dönüştürüp halkımızla buluşturuyor; beklenen afetlere karşı haneleri ve kurumları en dayanıklı ekipmanlarla donatıyoruz.",
+    "description": "<strong>depremtek.com</strong>, Girişimci Türk ekosistemindeki <strong>Deprem Teknolojileri</strong> projesinin pazaryeridir ve DEV YAPIMCILIK YAYINCILIK SAN. TİC. LTD. ŞTİ. tarafından işletilmektedir. Afet hazırlık ürünleri ve hizmetleri sunan mağazaları halkımızla buluşturuyor; haneleri ve kurumları beklenen afetlere hazırlamayı amaçlıyoruz.",
     "stat1Label": "Riskli Konut Dönüşümü Planı",
     "stat2Label": "Hızlı Hazırlık & Lojistik",
-    "stat3Label": "Sosyal İştirak Modeli",
+    "stat3Label": "Sosyal Girişim Modeli",
     "ctaPrimary": "Proje Detayları",
     "ctaSecondary": "Girişimci Türk Ana Sayfası"
   },
@@ -214,7 +214,7 @@
   },
   "cookieConsent": {
     "title": "Çerez Tercihleri",
-    "description": "Zorunlu çerezler sitenin çalışması için kullanılır. Ziyaret istatistikleri için analitik çerezler (Google Analytics) yalnızca kabul etmeniz hâlinde etkinleşir; tercihinizi dilediğiniz zaman sayfa altındaki “Çerez tercihleri” bağlantısından değiştirebilirsiniz. Ayrıntılar için <cookieLink>Çerez Politikamızı</cookieLink> ve <kvkkLink>KVKK Aydınlatma Metnimizi</kvkkLink> inceleyebilirsiniz.",
+    "description": "Zorunlu çerezler sitenin çalışması için kullanılır. Analitik çerezler (Google Analytics ve sitenin kendi ziyaret istatistikleri) yalnızca kabul etmeniz hâlinde etkinleşir; reklam veya pazarlama çerezi kullanılmaz. Tercihinizi dilediğiniz zaman sayfa altındaki “Çerez tercihleri” bağlantısından değiştirebilirsiniz. Ayrıntılar için <cookieLink>Çerez Politikamızı</cookieLink> ve <kvkkLink>KVKK Aydınlatma Metnimizi</kvkkLink> inceleyebilirsiniz.",
     "decline": "Reddet",
     "accept": "Kabul Et",
     "currentAccepted": "Mevcut tercihiniz: analitik çerezler kabul edildi.",
@@ -228,7 +228,7 @@
     "lastName": "Soyad",
     "address": "Adres",
     "tckn": "T.C. Kimlik Numarası",
-    "companyName": "Firma Ünvanı",
+    "companyName": "Firma Unvanı",
     "taxNumber": "Vergi Numarası",
     "taxOffice": "Vergi Dairesi",
     "company": "Şirket",
@@ -277,7 +277,7 @@
     "metaDescription": "Deprem öncesi, anı ve sonrasında yapılması gerekenler, deprem çantası hazırlama rehberi ve bilgilendirici makaleler.",
     "eyebrow": "FARKINDALIK VE HAZIRLIK",
     "heading": "Deprem Hazırlık Rehberleri",
-    "intro": "Afet bilinci edinmek ve acil durumlara eksiksiz hazırlanmak için uzman ekibimiz tarafından hazırlanan hayati rehberleri inceleyin.",
+    "intro": "Afet bilinci edinmek ve acil durumlara eksiksiz hazırlanmak için editör ekibimizin hazırladığı rehberleri inceleyin.",
     "empty": "Henüz rehber yazı eklenmedi.",
     "readMore": "Detayları Oku",
     "dateLocale": "tr-TR",
@@ -287,7 +287,7 @@
     "badge": "Rehber",
     "relatedEyebrow": "ACİL DURUM İHTİYAÇLARI",
     "relatedHeading": "Afet Çantası İçin Önerilen Malzemeler",
-    "relatedIntro": "Yukarıdaki rehberde belirtilen ve acil durum çantanızda bulunması önerilen sertifikalı ürünlerimizi inceleyin:",
+    "relatedIntro": "Yukarıdaki rehberde belirtilen ve acil durum çantanızda bulunması önerilen ürünleri inceleyin:",
     "allCategories": "Tümü",
     "categoriesLabel": "Rehber kategorileri"
   },
@@ -309,17 +309,17 @@
     "askSellerButton": "Satıcıya Soru Sor",
     "subject": "Konu",
     "loginRequired": "Mesaj göndermek için giriş yapın",
-    "sentSuccess": "Mesajınız iletildi, Mesajlarım sayfasından takip edebilirsiniz"
+    "sentSuccess": "Mesajınız iletildi. Mesajlarım sayfasından takip edebilirsiniz."
   },
   "metadata": {
     "siteName": "depremtek.com",
     "brandSuffix": "{title} | depremtek.com",
     "rootTemplate": "%s | depremtek.com",
     "rootDefaultTitle": "depremtek.com | Acil Durum & Afet Hazırlık Mağazası",
-    "rootDescription": "Türkiye'nin öncü afet ve acil durum hazırlık marketi. Profesyonel deprem çantaları, ilk yardım setleri ve hayati acil durum ekipmanları.",
+    "rootDescription": "depremtek.com, afet ve acil durum hazırlık ürünlerini sunan mağazaları buluşturan bir pazaryeridir: deprem çantaları, ilk yardım setleri ve acil durum ekipmanları.",
     "ogLocale": "tr_TR",
     "homeTitle": "Deprem Hazırlık Market | Güvenli Yarınlar İçin Şimdiden Hazırlanın",
-    "homeDescription": "Deprem Teknolojileri güvencesiyle sertifikalı deprem hazırlık setleri, ilk yardım çantaları ve acil durum ekipmanları e-ticaret platformu.",
+    "homeDescription": "Girişimci Türk ekosistemindeki Deprem Teknolojileri projesinin pazaryeri: deprem hazırlık setleri, ilk yardım çantaları ve acil durum ekipmanları.",
     "storeTitle": "Mağaza",
     "storeDescription": "Tüm deprem hazırlık ve acil durum ürünlerimizi keşfedin.",
     "cartTitle": "Sepetim",

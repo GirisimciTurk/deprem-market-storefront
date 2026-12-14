@@ -3,8 +3,17 @@
 import { useState } from "react"
 import { useRouter } from "next/navigation"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
-import { decideServiceOffer } from "@lib/data/service-requests"
-import type { ServicePhase, StoreServiceRequest } from "@lib/data/service-requests"
+import { decideServiceOffer, startServicePayment } from "@lib/data/service-requests"
+import type { StoreServiceRequest } from "@lib/data/service-requests"
+import {
+  ESCROW_NOTE,
+  PHASE_LABEL,
+  SERVICE_PHASES,
+  type ServicePhase,
+  escrowText,
+  isPaidStatus,
+  paymentStatusLabel,
+} from "@lib/util/service-payment"
 
 // ───────────────────────── Sabitler / yardımcılar ─────────────────────────
 
@@ -312,52 +321,48 @@ function RequestCard({ req }: { req: StoreServiceRequest }) {
 
 // ───────────────────────── Ödeme bölümü ─────────────────────────
 
-const PHASE_LABEL: Record<ServicePhase, string> = {
-  survey: "Keşif Ücreti",
-  deposit: "Kapora",
-  balance: "Bakiye",
-}
 const PHASE_FIELD: Record<ServicePhase, "survey_fee" | "deposit_amount" | "balance_amount"> = {
   survey: "survey_fee",
   deposit: "deposit_amount",
   balance: "balance_amount",
 }
 
-const isPhasePaid = (req: StoreServiceRequest, phase: ServicePhase) =>
-  (req.payments ?? []).some((p) => p.phase === phase && p.status === "paid")
+const TONE_CLS = {
+  ok: "text-green-700 bg-green-50 border-green-100",
+  held: "text-sky-700 bg-sky-50 border-sky-100",
+  muted: "text-ui-fg-muted bg-ui-bg-subtle border-ui-border-base",
+} as const
 
-/** Müşteri bu fazı şu an ödeyebilir mi? (backend ayrıca doğrular). */
-function isPhasePayable(req: StoreServiceRequest, phase: ServicePhase): boolean {
-  const amount = Number(req[PHASE_FIELD[phase]] ?? 0)
-  if (amount <= 0 || isPhasePaid(req, phase)) return false
-  if (isCanceled(req.status)) return false
-  if (phase === "deposit") {
-    return ["onaylandi", "tedarik", "teslim_edildi", "montaj_planlandi", "montaj_yapildi", "tamamlandi"].includes(req.status)
-  }
-  if (phase === "balance") {
-    const depositOk = Number(req.deposit_amount ?? 0) <= 0 || isPhasePaid(req, "deposit")
-    return depositOk && ["teslim_edildi", "montaj_planlandi", "montaj_yapildi", "tamamlandi"].includes(req.status)
-  }
-  return true // survey: tutar belirlenmişse ödenebilir
+/** Aşamanın en son ödeme kaydı (iade edilmemiş olan önce). */
+const phasePayment = (req: StoreServiceRequest, phase: ServicePhase) => {
+  const list = (req.payments ?? []).filter((p) => p.phase === phase)
+  return list.find((p) => isPaidStatus(p.status)) ?? list[0]
 }
 
 function PaymentSection({ req }: { req: StoreServiceRequest }) {
   const [paying, setPaying] = useState<ServicePhase | null>(null)
   const [error, setError] = useState<string | null>(null)
 
-  const phases: ServicePhase[] = ["survey", "deposit", "balance"]
-  const configured = phases.filter((p) => Number(req[PHASE_FIELD[p]] ?? 0) > 0)
-  if (configured.length === 0) return null
+  const due = req.online_payment && !isCanceled(req.status) ? req.due_phases ?? [] : []
+  const shown = SERVICE_PHASES.filter(
+    (p) => Number(req[PHASE_FIELD[p]] ?? 0) > 0 || phasePayment(req, p) || due.includes(p)
+  )
+  if (shown.length === 0) return null
+  const hasCard = (req.payments ?? []).some((p) => p.method === "iyzico")
+  const escrow = escrowText(req.escrow_status, req.release_at)
 
   const pay = async (phase: ServicePhase) => {
     setPaying(phase)
     setError(null)
     try {
-      // Hizmet ödemesi (keşif/kapora/bakiye) gobit/dtm'de yok; ödeme mağazayla yapılır.
-      void phase
-      throw new Error("Çevrimiçi hizmet ödemesi şu an kullanılamıyor; ödeme için mağazayla iletişime geçin.")
+      const res = await startServicePayment(req.id, phase)
+      if (!res.payment_page_url) {
+        throw new Error(res.error || "Ödeme sayfası açılamadı. Lütfen tekrar deneyin.")
+      }
+      // Yönlenene kadar düğme "yükleniyor" kalır (çift tıklama yeni oturum açmasın).
+      window.location.assign(res.payment_page_url)
     } catch (e) {
-      setError((e as Error).message || "Bir hata oluştu.")
+      setError((e instanceof Error && e.message) || "Bir hata oluştu. Lütfen tekrar deneyin.")
       setPaying(null)
     }
   }
@@ -368,35 +373,52 @@ function PaymentSection({ req }: { req: StoreServiceRequest }) {
         <h4 className="font-bold text-ui-fg-base text-sm">Ödeme</h4>
         {Number(req.paid_total ?? 0) > 0 && (
           <span className="text-3xs text-ui-fg-muted">
-            Tahsil edilen: <strong className="text-green-700">{fmtTL(req.paid_total)}</strong>
+            Ödenen: <strong className="text-green-700">{fmtTL(req.paid_total)}</strong>
           </span>
         )}
       </div>
 
       <div className="divide-y divide-ui-border-base">
-        {configured.map((phase) => {
+        {shown.map((phase) => {
           const amount = Number(req[PHASE_FIELD[phase]] ?? 0)
-          const paid = isPhasePaid(req, phase)
-          const payable = isPhasePayable(req, phase)
+          const payment = phasePayment(req, phase)
+          const paid = payment && isPaidStatus(payment.status)
+          const payable = !paid && due.includes(phase)
+          const lastTry = (req.checkouts ?? []).find((c) => c.phase === phase)
+          const badge = payment ? paymentStatusLabel(payment) : null
           return (
-            <div key={phase} className="flex items-center justify-between py-2 gap-3">
+            <div key={phase} className="flex flex-col sm:flex-row sm:items-center justify-between py-2 gap-2">
               <div className="min-w-0">
                 <span className="text-xs font-semibold text-ui-fg-base">{PHASE_LABEL[phase]}</span>
-                <span className="text-xs text-ui-fg-muted ml-2">{fmtTL(amount)}</span>
+                <span className="text-xs text-ui-fg-muted ml-2">{fmtTL(payment?.amount || amount)}</span>
+                {payment?.paid_at && (
+                  <span className="text-3xs text-ui-fg-muted block">{fmtDate(payment.paid_at)}</span>
+                )}
+                {payable && lastTry?.status === "pending" && (
+                  <span className="text-3xs text-amber-700 block">
+                    Önceki ödeme denemeniz henüz sonuçlanmadı; kartınızdan çekim yapıldıysa birkaç dakika içinde
+                    burada görünür.
+                  </span>
+                )}
               </div>
-              {paid ? (
-                <span className="text-2xs font-bold text-green-700 bg-green-50 border border-green-100 px-2.5 py-1 rounded-full whitespace-nowrap">
-                  Ödendi ✓
-                </span>
-              ) : payable ? (
+              {payable ? (
                 <button
                   type="button"
                   disabled={paying !== null}
                   onClick={() => pay(phase)}
-                  className="bg-brand-600 hover:bg-brand-700 disabled:bg-gray-400 text-white font-bold text-2xs py-1.5 px-4 rounded-lg transition-colors whitespace-nowrap"
+                  className="bg-brand-600 hover:bg-brand-700 disabled:bg-gray-400 text-white font-bold text-2xs py-1.5 px-4 rounded-lg transition-colors text-center"
+                  data-testid={`service-pay-${phase}`}
                 >
-                  {paying === phase ? "Açılıyor..." : "Güvenli Öde"}
+                  {paying === phase
+                    ? "Ödeme sayfası açılıyor..."
+                    : `Kartla öde (iyzico) · ${PHASE_LABEL[phase]} ${fmtTL(amount)}`}
                 </button>
+              ) : badge ? (
+                <span
+                  className={`text-2xs font-bold border px-2.5 py-1 rounded-full whitespace-nowrap self-start sm:self-auto ${TONE_CLS[badge.tone]}`}
+                >
+                  {badge.label}
+                </span>
               ) : (
                 <span className="text-2xs text-ui-fg-muted whitespace-nowrap">Sırada</span>
               )}
@@ -406,10 +428,8 @@ function PaymentSection({ req }: { req: StoreServiceRequest }) {
       </div>
 
       {error && <p className="text-2xs text-red-600">{error}</p>}
-      <p className="text-3xs text-ui-fg-muted">
-        Hizmet ödemeleri (keşif ücreti, kapora, bakiye) şu an çevrimiçi alınmıyor; ödeme için mağazayla iletişime
-        geçin.
-      </p>
+      {escrow && <p className="text-2xs text-sky-800 bg-sky-50 border border-sky-100 rounded-lg px-3 py-2">{escrow}</p>}
+      {(due.length > 0 || hasCard) && <p className="text-3xs text-ui-fg-muted">{ESCROW_NOTE}</p>}
     </div>
   )
 }

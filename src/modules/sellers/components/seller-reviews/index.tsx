@@ -187,8 +187,8 @@ export default function SellerReviews({
                     Değerlendirmeniz alındı, teşekkürler!
                   </div>
                   <p className="text-xs text-green-600 font-medium ml-8 mt-1">
-                    Değerlendirmeniz alındı, onaylandıktan sonra
-                    yayınlanacaktır.
+                    Değerlendirmeniz yayınlandı. Kurallara aykırı
+                    değerlendirmeler gizlenebilir.
                   </p>
                 </div>
               ) : (

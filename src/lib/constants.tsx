@@ -9,7 +9,7 @@ export const paymentInfoMap: Record<string, { title: string; icon: React.JSX.Ele
     icon: <CreditCard size={16} />,
   },
   manual: {
-    title: "Kapıda Ödeme",
+    title: "Test ödemesi (yalnız geliştirme)",
     icon: <CreditCard size={16} />,
   },
 }

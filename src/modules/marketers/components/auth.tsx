@@ -6,6 +6,7 @@ import { marketerSignIn, requestMarketerPasswordReset } from "@lib/data/marketer
 import ErrorMessage from "@modules/checkout/components/error-message"
 import { SubmitButton } from "@modules/checkout/components/submit-button"
 import Input from "@modules/common/components/input"
+import LocalizedClientLink from "@modules/common/components/localized-client-link"
 
 // Pazarlamacı Girişi: yönetimin açtığı pazarlamacı hesabının girişi ve şifre
 // bağlantısı isteği. Kayıt yoktur; hesap yönetim tarafından açılır.
@@ -43,6 +44,17 @@ function SignIn({ show }: { show: (v: MarketerAuthView) => void }) {
       </form>
       <p className="text-center text-gray-500 text-xs mt-6 leading-relaxed">
         Pazarlamacı hesabını yönetim açar; size gelen e-postadaki bağlantıyla şifrenizi belirleyin.
+      </p>
+      <p className="text-center text-gray-500 text-xs mt-3 leading-relaxed">
+        Program{" "}
+        <LocalizedClientLink href="/sozlesmeler/pazarlamaci-sozlesmesi" className="underline" target="_blank">
+          Bağımsız Pazarlamacı Sözleşmesi
+        </LocalizedClientLink>{" "}
+        ve{" "}
+        <LocalizedClientLink href="/sozlesmeler/pazarlamaci-kvkk-aydinlatma-metni" className="underline" target="_blank">
+          Pazarlamacı KVKK Aydınlatma Metni
+        </LocalizedClientLink>
+        &apos;ne tabidir.
       </p>
     </>
   )

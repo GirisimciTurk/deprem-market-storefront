@@ -89,13 +89,17 @@ export function OrganizationJsonLd({ baseUrl }: { baseUrl: string }) {
     "@context": "https://schema.org",
     "@type": "Organization",
     name: "depremtek.com",
-    alternateName: "Deprem Teknolojileri",
+    legalName: "DEV YAPIMCILIK YAYINCILIK SAN. TİC. LTD. ŞTİ.",
     url: site,
     logo: `${site}/icon`,
     description:
-      "Türkiye'nin öncü afet ve acil durum hazırlık marketi. Profesyonel deprem çantaları, ilk yardım setleri ve hayati acil durum ekipmanları.",
+      "depremtek.com, afet ve acil durum hazırlık ürünlerini sunan mağazaları buluşturan bir pazaryeridir: deprem çantaları, ilk yardım setleri ve acil durum ekipmanları.",
+    email: "bilgi@depremtek.com",
     address: {
       "@type": "PostalAddress",
+      streetAddress: "Halkalı Merkez Mah. Fatih Cad. No:112/2",
+      addressLocality: "Küçükçekmece",
+      addressRegion: "İstanbul",
       addressCountry: "TR",
     },
     contactPoint: {

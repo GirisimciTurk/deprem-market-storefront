@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "depremtek.com",
     short_name: "depremtek.com",
     description:
-      "Türkiye'nin öncü afet ve acil durum hazırlık marketi. Profesyonel deprem çantaları, ilk yardım setleri ve hayati acil durum ekipmanları.",
+      "depremtek.com, afet ve acil durum hazırlık ürünlerini sunan mağazaları buluşturan bir pazaryeridir: deprem çantaları, ilk yardım setleri ve acil durum ekipmanları.",
     id: "/tr",
     start_url: "/tr",
     scope: "/",

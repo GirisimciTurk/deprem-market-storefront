@@ -25,12 +25,12 @@ const STEPS = [
   {
     no: "2",
     title: "Yayınlayın",
-    desc: "Bilgilerinizin doğruluğunu beyan edip yayınlayın. Kartınız otomatik olarak kontrol edilir; uygun bulunursa hemen dizine girer.",
+    desc: "Bilgilerinizin doğruluğunu beyan edip yayınlayın. Kartınız otomatik olarak kontrol edilir; uygun bulunursa hemen dizine girer, kontrol emin olamazsa ekibimiz inceler.",
   },
   {
     no: "3",
     title: "Doğrulanmış Rozeti",
-    desc: "Diploma ve oda kaydınızı ekibimize iletin; incelendikten sonra profilinize “Doğrulanmış” rozeti eklenir.",
+    desc: "Diploma ve oda kaydınızı bilgi@depremtek.com adresinden ekibimize iletin; incelendikten sonra profilinize “Doğrulanmış” rozeti eklenir.",
   },
   {
     no: "4",
@@ -68,7 +68,7 @@ const BENEFITS = [
   {
     icon: "📈",
     title: "İtibar & Görünürlük",
-    desc: "depremtek.com'un güveni ve içerik motoruyla uzmanlığınızı geniş kitleye duyurun.",
+    desc: "depremtek.com'un içerikleri ve dizini aracılığıyla uzmanlığınızı geniş kitleye duyurun.",
   },
 ]
 
@@ -86,12 +86,12 @@ const FAQS: FaqItem[] = [
   {
     question: "“Doğrulanmış” rozeti nasıl alınır?",
     answer:
-      "Profilinizdeki bilgiler sizin beyanınızdır. Diploma, oda (İMO) kaydı ve ilgili belgelerinizi ekibimize ilettiğinizde elle incelenir; uygun bulunursa profilinize “Doğrulanmış” rozeti eklenir. Adınızı, odanızı ya da sicil numaranızı değiştirirseniz rozet yeniden inceleme için düşer.",
+      "Profilinizdeki bilgiler sizin beyanınızdır. Sistemde belge yükleme yoktur; diploma ve oda (İMO) kaydınızı bilgi@depremtek.com adresinden ekibimize ilettiğinizde elle incelenir; uygun bulunursa profilinize “Doğrulanmış” rozeti eklenir. Adınızı, odanızı ya da sicil numaranızı değiştirirseniz rozet yeniden inceleme için düşer.",
   },
   {
     question: "Uzman olmak ücretli mi?",
     answer:
-      "Hayır. Dizinde yer almak ücretsizdir; üyelik paketi ya da komisyon yoktur. Platform sizinle müşteri arasındaki sözleşmenin içine girmez.",
+      "Dizinde yer almak ve profil oluşturmak ücretsizdir; üyelik paketi yoktur. Size platform üzerinden ulaşan müşterilerle yaptığınız işlerden komisyon alınmaz. Platform sizinle müşteri arasındaki sözleşmenin tarafı olmaz ve ödemeye aracılık etmez.",
   },
   {
     question: "Müşteriyle iletişim nasıl olacak?",
@@ -107,13 +107,14 @@ export default async function UzmanOlPage() {
     return (
       <div className="content-container max-w-4xl py-16 px-4 sm:px-6 lg:px-8">
         <h1 className="text-3xl font-extrabold text-ui-fg-base tracking-tight mb-8">
-          Join Our Verified Engineer Directory
+          Join Our Engineer Directory
         </h1>
         <div className="prose prose-slate max-w-none text-ui-fg-subtle space-y-6">
           <p>
-            We are building a directory of verified civil engineers for
-            earthquake risk assessment, retrofitting, structural design and
-            more. To pre-register, please email us at destek@depremtek.market.
+            We are building a directory of civil engineers for earthquake risk
+            assessment, retrofitting, structural design and more; profiles
+            verified by our team carry a “Verified” badge. Listing is free. To
+            pre-register, please email us at bilgi@depremtek.com.
           </p>
           <div className="pt-8">
             <LocalizedClientLink
@@ -139,9 +140,9 @@ export default async function UzmanOlPage() {
           İnşaat Mühendisi misiniz? Uzman Ağına Katılın
         </h1>
         <p className="text-ui-fg-subtle text-sm sm:text-base leading-relaxed">
-          Deprem Güvenliği Platformu, binasını değerlendirmek isteyenleri inşaat
+          depremtek.com, binasını değerlendirmek isteyenleri inşaat
           mühendisleriyle buluşturuyor. Profilinizi oluşturun, sizi arayan
-          vatandaşlara görünün. Ücretsiz ve taahhütsüz.
+          vatandaşlara görünün. Profil oluşturmak ücretsiz ve taahhütsüzdür.
         </p>
         <div className="mt-6">
           <LocalizedClientLink

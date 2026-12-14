@@ -132,7 +132,9 @@ const ShippingInfoTab = () => {
             <p className="max-w-sm">
               Siparişiniz satıcı tarafından hazırlanıp kargoya verilir ya da
               mağazanın kendi aracıyla teslim edilir; satıcının belirttiği süre
-              bu sayfada gösterilir. Kargo takip bilgisi e-postayla iletilir.
+              bu sayfada gösterilir. Kargo veya teslimat ücreti, kampanya yoksa
+              ödeme öncesinde sepette gösterilir. Kargo takip bilgisi e-postayla
+              iletilir.
             </p>
           </div>
         </div>
@@ -142,9 +144,12 @@ const ShippingInfoTab = () => {
             <span className="font-semibold">Cayma Hakkı</span>
             <p className="max-w-sm">
               Ürünü teslim aldığınız tarihten itibaren 14 gün içinde herhangi
-              bir gerekçe göstermeden cayma hakkınızı kullanabilirsiniz. Ürünün
-              niteliğine ve olağan kullanımına aykırı kullanımdan kaynaklanan
-              değişiklik ve bozulmalardan alıcı sorumludur.
+              bir gerekçe göstermeden cayma hakkınızı kullanabilirsiniz. Ürünü
+              bildirimden itibaren 14 gün içinde geri gönderirsiniz; satıcının
+              belirttiği anlaşmalı kargo ile iade ücretsizdir. Bedel, cayma
+              bildiriminin satıcıya ulaşmasından itibaren en geç 14 gün içinde
+              kartınıza iade edilir. Olağan kullanım iadeye engel değildir;
+              olağan kullanımı aşan değer kaybı talep edilebilir.
             </p>
             <p className="max-w-sm mt-2 text-ui-fg-subtle">
               Teslimattan sonra koruyucu ambalajı açılmış hijyen ürünleri ve
@@ -160,7 +165,8 @@ const ShippingInfoTab = () => {
             <p className="max-w-sm">
               Ürün ayıplı çıkarsa 6502 sayılı Tüketicinin Korunması Hakkında
               Kanun kapsamındaki seçimlik haklarınızı (değişim, onarım, bedel
-              iadesi veya indirim) kullanabilirsiniz.
+              iadesi veya indirim) kullanabilirsiniz; kargo masrafı satıcıya
+              aittir.
             </p>
           </div>
         </div>

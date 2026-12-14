@@ -1,6 +1,6 @@
 import { MetadataRoute } from "next"
 
-const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "https://depremmarket.com"
+const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "https://depremtek.com"
 
 export default function robots(): MetadataRoute.Robots {
   return {

@@ -21,14 +21,14 @@ export default async function HakkimizdaPage() {
         </h1>
         <div className="prose prose-slate max-w-none text-ui-fg-subtle space-y-6">
           <p>
-            depremtek.com offers premium-quality emergency kits and survival equipment to keep families and institutions safe before, during and after critical seismic events.
+            depremtek.com is a marketplace where stores offer emergency kits and disaster-preparedness equipment for families and institutions. Each product is sold by the store named on its product page; certificates and documents added by the seller are shown there, and those reviewed by the platform carry a “Verified” badge.
           </p>
           <h2 className="text-xl font-bold text-ui-fg-base">Part of the Girişimci Türk Ecosystem</h2>
           <p>
-            depremtek.com is the official e-commerce affiliate of the <strong>Earthquake Technologies</strong> project, run within <strong>Girişimci Türk</strong>.
+            depremtek.com is the marketplace of the <strong>Earthquake Technologies</strong> project in the <strong>Girişimci Türk</strong> ecosystem, operated by <strong>DEV YAPIMCILIK YAYINCILIK SAN. TİC. LTD. ŞTİ.</strong>
           </p>
           <p>
-            Earthquake Technologies develops solutions used before, during and after earthquakes with one goal: surviving the anticipated major Istanbul earthquake with <strong>zero casualties</strong>. It turns the domestic, innovative solutions built by engineers into real products — and depremtek.com is the e-commerce arm that brings them to you.
+            Earthquake Technologies develops solutions used before, during and after earthquakes with one goal: surviving the anticipated major Istanbul earthquake with <strong>zero casualties</strong>. depremtek.com is the marketplace where stores offering disaster-preparedness products and services meet you.
           </p>
           <div className="flex flex-wrap items-center gap-x-2 gap-y-2 text-sm bg-ui-bg-subtle border border-ui-border-base rounded-xl px-4 py-3 not-prose">
             <a href="https://girisimciturk.com" target="_blank" rel="noreferrer" className="font-bold text-ui-fg-base hover:text-brand-600">Girişimci Türk</a>
@@ -61,7 +61,7 @@ export default async function HakkimizdaPage() {
             depremtek.com
           </h1>
           <p className="text-brand-100 text-sm sm:text-base max-w-xl">
-            Güvenli yarınlar ve afet bilinci yüksek bir toplum için, deprem hazırlığında en güvenilir ortağınızız.
+            Güvenli yarınlar ve afet bilinci yüksek bir toplum için deprem hazırlığını kolaylaştıran pazaryeri.
           </p>
         </div>
       </div>
@@ -75,23 +75,23 @@ export default async function HakkimizdaPage() {
         </section>
 
         <section>
-          <h2 className="text-xl font-bold text-ui-fg-base mb-3 border-b pb-2">Neden depremTek?</h2>
+          <h2 className="text-xl font-bold text-ui-fg-base mb-3 border-b pb-2">Neden depremtek.com?</h2>
           <p className="mb-4">
-            Ürün yelpazemizde yer alan tüm acil durum malzemeleri, ilk yardım kitleri ve arama-kurtarma ekipmanları; kalite standartları yüksek, dayanıklı ve zorlu koşullarda test edilmiş malzemelerden seçilmektedir.
+            depremtek.com bir pazaryeridir: acil durum malzemeleri, ilk yardım kitleri ve arama-kurtarma ekipmanları, ürün sayfasında adı yazan mağazalar tarafından satılır. Satıcının eklediği sertifika ve belgeler ürün sayfasında gösterilir; platform tarafından incelenenler “Doğrulanmış” rozetiyle işaretlenir.
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
             <div className="border border-ui-border-base p-5 rounded-xl bg-ui-bg-subtle hover:shadow-md transition-shadow">
               <span className="text-2xl mb-2 block">🛡️</span>
-              <h3 className="font-bold text-ui-fg-base text-sm mb-1">Premium Kalite</h3>
+              <h3 className="font-bold text-ui-fg-base text-sm mb-1">Şeffaf Bilgi</h3>
               <p className="text-xs text-ui-fg-muted">
-                Afet anında yarı yolda bırakmayacak, dayanıklılığı yüksek profesyonel ekipmanlar.
+                Her ürünün satıcısı, özellikleri ve satıcının eklediği belgeler ürün sayfasında açıkça gösterilir.
               </p>
             </div>
             <div className="border border-ui-border-base p-5 rounded-xl bg-ui-bg-subtle hover:shadow-md transition-shadow">
               <span className="text-2xl mb-2 block">📦</span>
-              <h3 className="font-bold text-ui-fg-base text-sm mb-1">Eksiksiz Setler</h3>
+              <h3 className="font-bold text-ui-fg-base text-sm mb-1">Farklı Mağazalar</h3>
               <p className="text-xs text-ui-fg-muted">
-                Uzman ekipler tarafından planlanmış, ilk 72 saatlik tüm ihtiyaçları kapsayan zengin içerikli çantalar.
+                İlk 72 saatlik ihtiyaçlar için farklı mağazaların çanta ve setlerini karşılaştırarak seçebilirsiniz.
               </p>
             </div>
             <div className="border border-ui-border-base p-5 rounded-xl bg-ui-bg-subtle hover:shadow-md transition-shadow">
@@ -107,10 +107,10 @@ export default async function HakkimizdaPage() {
         <section>
           <h2 className="text-xl font-bold text-ui-fg-base mb-3 border-b pb-2">Girişimci Türk Ekosistemi</h2>
           <p className="mb-4">
-            depremtek.com, <strong>Girişimci Türk</strong> çatısı altında yürütülen <strong>Deprem Teknolojileri</strong> projesinin resmi e-ticaret iştirakidir.
+            depremtek.com, <strong>Girişimci Türk</strong> ekosistemindeki <strong>Deprem Teknolojileri</strong> projesinin pazaryeridir ve <strong>DEV YAPIMCILIK YAYINCILIK SAN. TİC. LTD. ŞTİ.</strong> tarafından işletilmektedir.
           </p>
           <p className="mb-5">
-            Deprem Teknolojileri; beklenen büyük İstanbul depreminden <strong>sıfır kayıpla çıkmak</strong> hedefiyle, depremin öncesinde, sırasında ve sonrasında kullanılan teknolojileri geliştirir. Mühendislerin ürettiği yerli ve yenilikçi çözümleri girişimcilerle buluşturarak ürüne dönüştürür. <strong>depremtek.com</strong>, bu çözümleri ve afet hazırlık ekipmanlarını sizinle buluşturan e-ticaret koludur.
+            Deprem Teknolojileri; beklenen büyük İstanbul depreminden <strong>sıfır kayıpla çıkmak</strong> hedefiyle, depremin öncesinde, sırasında ve sonrasında kullanılan teknolojileri geliştirir. Mühendislerin ürettiği yerli ve yenilikçi çözümleri girişimcilerle buluşturarak ürüne dönüştürür. <strong>depremtek.com</strong>, afet hazırlık ürünlerini ve hizmetlerini sunan mağazaları sizinle buluşturan pazaryeridir.
           </p>
 
           {/* Ekosistem hiyerarşisi */}
@@ -123,7 +123,7 @@ export default async function HakkimizdaPage() {
           </div>
 
           <p className="text-xs text-ui-fg-muted">
-            Faaliyetler <strong>DEV YAPIMCILIK YAYINCILIK SAN. TİC. LTD. ŞTİ.</strong> tarafından yürütülmektedir.
+            depremtek.com, <strong>DEV YAPIMCILIK YAYINCILIK SAN. TİC. LTD. ŞTİ.</strong> tarafından işletilmektedir.
           </p>
         </section>
 

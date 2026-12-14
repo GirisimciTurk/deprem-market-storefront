@@ -559,7 +559,7 @@ const Overview = ({ customer, orders }: OverviewProps) => {
                   ) : (
                     <div className="p-4 rounded-lg bg-green-50 border border-green-150 text-green-800 text-2xs sm:text-xs font-semibold flex items-center gap-2">
                       <span>✓</span>
-                      <span>Harika! Acil durum çantanız tüm uluslararası standartlara ve hazırlık yönergelerine uygun durumdadır.</span>
+                      <span>Harika! Acil durum çantanız önerilen hazırlık listesindeki tüm maddeleri kapsıyor.</span>
                     </div>
                   )}
                 </div>

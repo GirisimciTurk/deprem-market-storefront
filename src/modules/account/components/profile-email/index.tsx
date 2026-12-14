@@ -30,7 +30,7 @@ const ProfileEmail: React.FC<MyInformationProps> = ({ customer }) => {
       </div>
       <p className="text-small-regular text-ui-fg-subtle mt-2 max-w-xl">
         E-posta adresiniz hesap giriş kimliğinizdir ve bu sayfadan değiştirilemez.
-        Değişiklik için <strong>bilgi@girisimciturk.com</strong> üzerinden bizimle
+        Değişiklik için <strong>bilgi@depremtek.com</strong> üzerinden bizimle
         iletişime geçebilirsiniz.
       </p>
     </div>

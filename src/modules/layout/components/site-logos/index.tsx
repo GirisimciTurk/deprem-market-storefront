@@ -138,7 +138,7 @@ const SITES: Site[] = [
   // depremtek.market 2026-12-02'de depremtek.com'a taşındı (eski adres oraya yönleniyor)
   {
     id: "depremtek",
-    name: "depremTek",
+    name: "depremtek.com",
     href: "https://depremtek.com",
     logo: img("depremtek-market.webp", 800, 240),
     nameInLogo: true,

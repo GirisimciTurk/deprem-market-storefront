@@ -26,8 +26,8 @@ const PILLARS = [
   {
     icon: ShieldCheck,
     eyebrow: "Koru",
-    title: "Doğrulanmış Uzmanlar",
-    desc: "Bina risk tespiti, güçlendirme ve daha fazlası için doğrulanmış inşaat mühendisleri.",
+    title: "Uzman Dizini",
+    desc: "Bina risk tespiti, güçlendirme ve daha fazlası için inşaat mühendisleri; doğrulanan profiller rozetle işaretlenir.",
     href: "/uzmanlar",
     cta: "Uzman Bul",
   },
@@ -38,14 +38,14 @@ const AUDIENCES = [
   {
     icon: Users,
     title: "Halk",
-    desc: "Bilgi · ürün · doğrulanmış hizmet",
+    desc: "Bilgi · ürün · uzman dizini",
     href: "/uzmanlar",
     cta: "Keşfet",
   },
   {
     icon: HardHat,
     title: "Mühendis & Uygulayıcı",
-    desc: "Dijital vitrin, yeni müşteri, doğrulanmış rozet",
+    desc: "Ücretsiz profil, dijital vitrin, “Doğrulanmış” rozeti",
     href: "/uzman-ol",
     cta: "Dizine Katıl",
   },
@@ -63,14 +63,14 @@ export default function VisionPillars() {
     <section className="content-container py-8 sm:py-10">
       <div className="text-center max-w-2xl mx-auto mb-6">
         <span className="text-brand-650 text-xs font-semibold tracking-wider uppercase">
-          Deprem Güvenliği Platformu
+          depremtek.com
         </span>
         <h2 className="text-xl sm:text-2xl font-extrabold text-ui-fg-base tracking-tight mt-1">
           Bilgilen · Hazırlan · Koru
         </h2>
         <p className="text-ui-fg-muted text-sm mt-1">
-          Halkı; doğru bilgi, dayanıklı ürünler ve doğrulanmış mühendislerle
-          buluşturan ekosistem.
+          Halkı; doğru bilgi, mağazaların afet hazırlık ürünleri ve inşaat
+          mühendisleriyle buluşturan ekosistem.
         </p>
       </div>
 

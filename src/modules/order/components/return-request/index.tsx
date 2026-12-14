@@ -73,7 +73,7 @@ const ReturnRequest = ({ order }: Props) => {
     if (res.success) {
       setResult({
         ok: true,
-        msg: "İade talebiniz alındı! Onay e-postası gönderildi. Ürünleri teslim aldığımızda ücret iadeniz başlatılacaktır.",
+        msg: "İade talebiniz alındı! Onay e-postası gönderildi. Ürünü bu bildirimden itibaren 14 gün içinde geri gönderebilirsiniz; satıcının belirttiği anlaşmalı kargo ile iade ücretsizdir. Bedel, talebinizin satıcıya ulaşmasından itibaren en geç 14 gün içinde ödemenin yapıldığı karta iade edilir.",
       })
       setOpen(false)
       setSelection({})

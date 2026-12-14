@@ -19,7 +19,7 @@ export default function SellerContracts({
   accepted,
   setAccepted,
   disabled,
-  title = "Bayilik Sözleşmeleri",
+  title = "Satıcı Sözleşmeleri",
 }: {
   contracts: SellerContract[]
   accepted: boolean
@@ -38,9 +38,10 @@ export default function SellerContracts({
             {title} <span className="text-brand-500">*</span>
           </p>
           <p className="text-xs text-ui-fg-subtle mb-3">
-            Bayi olmak için aşağıdaki sözleşmeleri okuyup onaylamanız
-            gerekmektedir. Başvurunuz onaylandıktan sonra bayilik panelinde, kimlik
-            ve IP bilgilerinizle birlikte bağlayıcı dijital onayınız ayrıca alınır.
+            Mağaza açmak için aşağıdaki sözleşmeleri okuyup onaylamanız
+            gerekmektedir (Firma ve Bayi başvurularında aynı sözleşmeler geçerlidir).
+            Başvurunuz onaylandıktan sonra satıcı panelinde, kimlik ve IP
+            bilgilerinizle birlikte bağlayıcı dijital onayınız ayrıca alınır.
           </p>
           <ul className="space-y-1.5 mb-3">
             {contracts.map((c) => (

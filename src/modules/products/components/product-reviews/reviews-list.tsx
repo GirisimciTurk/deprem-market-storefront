@@ -19,7 +19,7 @@ export default function ReviewsList({
         <div className="text-center py-12 bg-gray-50 rounded-2xl border border-gray-100 text-gray-500 text-sm font-semibold">
           {filterRating !== null
             ? "Bu puan derecesinde henüz onaylanmış yorum bulunmamaktadır."
-            : "Bu ürün için henüz değerlendirme yapılmamış. İlk değerlendirmeyi siz ekleyin!"}
+            : "Bu ürün için henüz değerlendirme yapılmamış. Ürünü satın alıp teslim aldıysanız ilk değerlendirmeyi siz yazın!"}
         </div>
       ) : (
         reviews.map((r) => (

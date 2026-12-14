@@ -24,10 +24,10 @@ export default async function IletisimPage() {
         </h1>
         <div className="prose prose-slate max-w-none text-ui-fg-subtle space-y-6">
           <p>
-            Please contact us via phone at {callCenter?.display} or email at destek@depremtek.market.
+            Please contact us via phone at {callCenter?.display} (weekdays 09:00–17:00) or email at bilgi@depremtek.com. We reply within 1 business day at the latest.
           </p>
           <p>
-            Managed by <strong>DEV YAPIMCILIK YAYINCILIK SAN. TİC. LTD. ŞTİ.</strong>.
+            Operated by <strong>DEV YAPIMCILIK YAYINCILIK SAN. TİC. LTD. ŞTİ.</strong>, Halkalı Merkez Mah. Fatih Cad. No:112/2 Küçükçekmece / İstanbul.
           </p>
           <div className="pt-8">
             <LocalizedClientLink href="/" className="text-brand-600 hover:underline font-semibold">
@@ -58,7 +58,7 @@ export default async function IletisimPage() {
               <span className="text-2xl p-2 bg-brand-50 text-brand-650 rounded-lg">📞</span>
               <div>
                 <h3 className="font-bold text-ui-fg-base text-sm">Müşteri Hizmetleri</h3>
-                <p className="text-xs text-ui-fg-muted">Hafta içi 09:00 - 18:00</p>
+                <p className="text-xs text-ui-fg-muted">Hafta içi 09:00 – 17:00</p>
               </div>
             </div>
             <a href={`tel:${callCenter?.tel ?? ""}`} className="text-ui-fg-base hover:text-brand-600 font-semibold block text-base">
@@ -89,11 +89,11 @@ export default async function IletisimPage() {
               <span className="text-2xl p-2 bg-blue-50 text-blue-600 rounded-lg">✉️</span>
               <div>
                 <h3 className="font-bold text-ui-fg-base text-sm">E-Posta</h3>
-                <p className="text-xs text-ui-fg-muted">En geç 24 saat içinde dönüş sağlanır</p>
+                <p className="text-xs text-ui-fg-muted">En geç 1 iş günü içinde dönüş sağlanır</p>
               </div>
             </div>
-            <a href="mailto:destek@depremtek.market" className="text-ui-fg-base hover:text-blue-600 font-semibold block text-base">
-              destek@depremtek.market
+            <a href="mailto:bilgi@depremtek.com" className="text-ui-fg-base hover:text-blue-600 font-semibold block text-base">
+              bilgi@depremtek.com
             </a>
           </div>
 
@@ -102,12 +102,14 @@ export default async function IletisimPage() {
               <span className="text-2xl p-2 bg-brand-50 text-brand-600 rounded-lg">🏢</span>
               <div>
                 <h3 className="font-bold text-ui-fg-base text-sm">Kurumsal Bilgiler</h3>
-                <p className="text-xs text-ui-fg-muted">Resmi Ünvan</p>
+                <p className="text-xs text-ui-fg-muted">Resmi Unvan</p>
               </div>
             </div>
             <p className="text-xs text-ui-fg-subtle leading-relaxed">
               <strong>DEV YAPIMCILIK YAYINCILIK SAN. TİC. LTD. ŞTİ.</strong><br />
-              İstanbul, Türkiye
+              Halkalı Merkez Mah. Fatih Cad. No:112/2 Küçükçekmece / İstanbul<br />
+              MERSİS: 0293047563589179<br />
+              Vergi: Halkalı V.D. 2930475635
             </p>
           </div>
         </div>

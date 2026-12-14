@@ -61,7 +61,7 @@ describe("labels", () => {
     expect(kindLabel("bonus")).toBe("Prim")
     expect(buyerSourceLabel("account")).toBe("Hesaptan")
     expect(buyerSourceLabel("checkout")).toBe("Siparişte")
-    expect(buyerSourceLabel("operator")).toBe("depremTek tarafından")
+    expect(buyerSourceLabel("operator")).toBe("depremtek.com tarafından")
   })
 
   it("percent from basis points", () => {

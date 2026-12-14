@@ -34,7 +34,7 @@ const STEPS = [
   {
     no: "4",
     title: "Hizmeti Verin & Kazanın",
-    desc: "Hizmeti siz sunarsınız; tahsilat altyapısı bizde, hak edişiniz düzenli olarak hesabınıza aktarılır.",
+    desc: "Hizmeti siz sunarsınız; müşteri iyzico ile kartla öder, para emanette bekler; iş tamamlanıp iade süresi dolunca %8 + KDV komisyon düşülerek size aktarılır.",
   },
 ]
 
@@ -57,12 +57,12 @@ const BENEFITS = [
   {
     icon: "🔒",
     title: "Güvenli Ödeme",
-    desc: "Tahsilat ve ödeme güvenliği bizde; hizmet hak edişleriniz düzenli olarak hesabınıza aktarılır.",
+    desc: "Ürün satışlarında tahsilat iyzico altyapısıyla yapılır. Ürün satışlarında hak edişiniz, sipariş teslim edildikten sonra 14 günlük iade süresi dolunca ve açık iade yoksa ödenebilir olur; platform onayıyla iyzico üzerinden IBAN'ınıza en geç 5 iş günü içinde aktarılır.",
   },
   {
     icon: "📈",
-    title: "Marka Gücü & Güven",
-    desc: "depremtek.com markasının güveniyle daha fazla müşteriye ve işe ulaşırsınız.",
+    title: "Görünürlük",
+    desc: "depremtek.com'daki mağazanız ve bayi listesiyle daha fazla müşteriye ve işe ulaşırsınız.",
   },
   {
     icon: "🛟",
@@ -75,7 +75,7 @@ const FAQS: FaqItem[] = [
   {
     question: "'Bayimiz Ol' ile 'Firmamız Ol' arasındaki fark nedir?",
     answer:
-      "Bayimiz Ol; ürün satmaktan çok HİZMET veren, bunu bizimle ortak yürüten iş ortakları içindir — müşteriyi biz bulur, size yönlendiririz. Firmamız Ol ise kendi mağazasını açıp ÜRÜN satan, hizmeti de kendi yürüten firmalar içindir (biz yalnızca ürün komisyonu alırız). Hizmet veriyorsanız Bayimiz Ol doğru seçenektir.",
+      "Her iki başvuru da onaylandığında aynı türde bir mağaza olur ve aynı satıcı sözleşmelerini kabul eder; komisyon her ikisinde de tüm kategorilerde %8 + KDV'dir. Bayimiz Ol; ürünün yanında uygulama/montaj HİZMETİ de veren ve platform üzerinden gelen hizmet taleplerini karşılayan mağazalar içindir. Firmamız Ol ise kendi mağazasını açıp ağırlıklı olarak ÜRÜN satan, varsa hizmeti de kendi yürüten firmalar içindir. Hizmet veriyorsanız Bayimiz Ol doğru seçenektir.",
   },
   {
     question: "Bayi (hizmet ortağı) olmak için neye ihtiyacım var?",
@@ -90,12 +90,17 @@ const FAQS: FaqItem[] = [
   {
     question: "Komisyon/kazanç nasıl işliyor?",
     answer:
-      "Yönlendirdiğimiz ve tamamladığınız hizmetlerden, başvurunuz onaylanırken netleştirilen koşullara göre komisyon alınır. Başvuru ve bayilik açılışı için ücret alınmaz.",
+      "Ürün satışlarında, KDV dahil ve indirim sonrası satış tutarı üzerinden (kargo hariç) %8 + KDV komisyon alınır; oran tüm kategorilerde aynıdır. Platform üzerinden gelen hizmet/uygulama işlerinde de tahsil edilen bedel üzerinden %8 + KDV uygulanır; platform dışında kendi kurduğunuz işlerden komisyon alınmaz. Başvuru, mağaza açılışı ve ürün listeleme ücretsizdir; abonelik, listeleme veya işlem bedeli yoktur. Ayrıca mevzuat gereği %1 e-ticaret stopajı (KDV hariç tutar üzerinden) kesilir.",
   },
   {
     question: "Ödemelerim ne zaman yapılır?",
     answer:
-      "Hizmet tamamlanıp müşteri onayı alındıktan sonra, komisyon kesintisi düşülerek hak edişleriniz periyodik olarak banka hesabınıza aktarılır.",
+      "Ürün satışlarında hak edişiniz, sipariş teslim edildikten sonra 14 günlük iade süresi dolunca ve açık iade yoksa ödenebilir olur; platform onayıyla iyzico üzerinden IBAN'ınıza en geç 5 iş günü içinde aktarılır. Platform üzerinden gelen hizmet/uygulama işlerinde müşteri keşif, kapora ve bakiyeyi iyzico ile kartla öder ve tutar iyzico emanetinde bekler; montaj tamamlanıp 14 günlük iptal/iade süresi dolunca %8 + KDV komisyon ve %1 stopaj düşülerek iyzico üzerinden IBAN'ınıza aktarılır.",
+  },
+  {
+    question: "Hangi sözleşmeleri kabul ederim?",
+    answer:
+      "Firmamız Ol ya da Bayimiz Ol ile onaylanan her mağaza aynı sözleşmeleri kabul eder: Satıcı Aracılık Sözleşmesi, EK-1 Komisyon, EK-2 Yasaklı Ürünler, EK-3 Hizmet Ortaklığı, Satıcı KVKK Aydınlatma Metni ve Veri Koruma Protokolü. Tüm metinler Sözleşmeler sayfasında yer alır.",
   },
   {
     question: "Başvurum ne kadar sürede sonuçlanır?",
@@ -116,8 +121,10 @@ export default async function SaticiOlPage() {
         <div className="prose prose-slate max-w-none text-ui-fg-subtle space-y-6">
           <p>
             Join depremtek.com as a service partner: you provide the service,
-            we find you customers and route matching requests to you. To apply,
-            please email us at destek@depremtek.market.
+            we route matching requests to you. Applying and opening a store are
+            free; an 8% + VAT commission applies to sales and to service jobs
+            that come through the platform. To apply, please email us at
+            bilgi@depremtek.com.
           </p>
           <div className="pt-8">
             <LocalizedClientLink

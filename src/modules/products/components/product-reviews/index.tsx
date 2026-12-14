@@ -130,7 +130,7 @@ export default function ProductReviews({ productHandle, isLoggedIn }: ProductRev
           <h2 className="text-xl font-bold text-slate-800 flex items-center gap-x-2">
             <span>💬</span> Müşteri Değerlendirmeleri
           </h2>
-          <p className="text-sm text-gray-500 mt-1">Ürünü satın almış müşterilerimizin görsel değerlendirmeleri ve görüşleri.</p>
+          <p className="text-sm text-gray-500 mt-1">Yalnızca ürünü depremtek.com&apos;dan satın alıp teslim almış müşteriler değerlendirme yazabilir; yorumlar yayından önce denetlenir ve “Satın Almış Müşteri” rozetiyle gösterilir.</p>
         </div>
         {!showForm && (
           <button

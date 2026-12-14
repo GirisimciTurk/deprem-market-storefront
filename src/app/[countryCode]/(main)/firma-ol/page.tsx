@@ -10,7 +10,7 @@ import FirmaForm from "./firma-form"
 export const metadata: Metadata = {
   title: "Firmamız Olun",
   description:
-    "Firmanızla depremtek.com'da kendi mağazanızı açın, ürünlerinizi satın. Hizmeti baştan sona siz yürütürsünüz; biz yalnızca sattığınız ürünün komisyonunu alırız.",
+    "Firmanızla depremtek.com'da ücretsiz mağaza açın, ürünlerinizi satın. Satışlarınızdan tüm kategorilerde %8 + KDV komisyon alınır; başka ücret yoktur.",
 }
 
 const STEPS = [
@@ -32,7 +32,7 @@ const STEPS = [
   {
     no: "4",
     title: "Sat & Hizmeti Kendin Yürüt",
-    desc: "Siparişleri siz hazırlayıp gönderirsiniz, varsa hizmeti baştan sona siz yönetirsiniz. Biz yalnızca ürün komisyonunu alırız.",
+    desc: "Siparişleri siz hazırlayıp gönderirsiniz, varsa hizmeti siz yönetirsiniz. Satışlarınızdan %8 + KDV komisyon alınır.",
   },
 ]
 
@@ -40,7 +40,7 @@ const BENEFITS = [
   {
     icon: "🛒",
     title: "Hazır Müşteri Kitlesi",
-    desc: "Afet ve acil durum hazırlığı arayan binlerce müşteriye ilk günden mağazanızla ulaşırsınız.",
+    desc: "Afet ve acil durum hazırlığı arayan müşterilere mağazanızla ulaşırsınız.",
   },
   {
     icon: "🏪",
@@ -49,8 +49,8 @@ const BENEFITS = [
   },
   {
     icon: "💸",
-    title: "Sadece Ürün Komisyonu",
-    desc: "Sizden yalnızca mağazanızda sattığınız ürünün komisyonunu alırız; başvuru ve mağaza açılışı ücretsizdir.",
+    title: "Tek Komisyon: %8 + KDV",
+    desc: "Tüm kategorilerde aynı oran; başvuru, mağaza açılışı ve ürün listeleme ücretsizdir, abonelik veya işlem bedeli yoktur.",
   },
   {
     icon: "🛠️",
@@ -59,13 +59,13 @@ const BENEFITS = [
   },
   {
     icon: "🔒",
-    title: "Güvenli & Zamanında Ödeme",
-    desc: "Tahsilat altyapısı bizde; ürün satış hak edişleriniz düzenli olarak hesabınıza aktarılır.",
+    title: "Güvenli Ödeme & Hak Ediş",
+    desc: "Tahsilat iyzico altyapısıyla yapılır. Ürün satışlarında hak edişiniz, sipariş teslim edildikten sonra 14 günlük iade süresi dolunca ve açık iade yoksa ödenebilir olur; platform onayıyla iyzico üzerinden IBAN'ınıza en geç 5 iş günü içinde aktarılır.",
   },
   {
     icon: "📈",
-    title: "Marka Gücü & Pazarlama",
-    desc: "depremtek.com markasının güveni, kampanyalar ve bildirimlerle mağazanızın satışını büyütürsünüz.",
+    title: "Görünürlük & Pazarlama",
+    desc: "depremtek.com'daki kampanyalar ve bildirimlerle mağazanızın görünürlüğünü artırırsınız.",
   },
 ]
 
@@ -73,7 +73,7 @@ const FAQS: FaqItem[] = [
   {
     question: "'Firmamız Ol' ile 'Bayimiz Ol' arasındaki fark nedir?",
     answer:
-      "Firmamız Ol; kendi mağazasını açıp ÜRÜN satan, varsa hizmeti de baştan sona kendi yürüten firmalar içindir — biz yalnızca sattığınız ürünün komisyonunu alırız. Bayimiz Ol ise ürün satmaktan çok HİZMET veren, bunu bizimle ortak yürüten ve müşterisini bizim yönlendirdiğimiz iş ortakları içindir. Ürün satmak istiyorsanız Firmamız Ol doğru seçenektir.",
+      "Her iki başvuru da onaylandığında aynı türde bir mağaza olur ve aynı satıcı sözleşmelerini kabul eder; komisyon her ikisinde de tüm kategorilerde %8 + KDV'dir. Firmamız Ol; kendi mağazasını açıp ağırlıklı olarak ÜRÜN satan, varsa hizmeti de kendi yürüten firmalar içindir. Bayimiz Ol ise ürünün yanında uygulama/montaj HİZMETİ de veren ve platform üzerinden gelen hizmet taleplerini karşılayan mağazalar içindir. Ürün satmak istiyorsanız Firmamız Ol doğru seçenektir.",
   },
   {
     question: "Firma olmak için neye ihtiyacım var?",
@@ -83,17 +83,22 @@ const FAQS: FaqItem[] = [
   {
     question: "Komisyon nasıl işliyor?",
     answer:
-      "Sizden yalnızca mağazanızda sattığınız ürünün komisyonunu keseriz. Komisyon oranı ürün kategorisine göre değişir ve başvurunuz onaylanırken net olarak paylaşılır. Başvuru ve mağaza açılışı için ücret alınmaz.",
+      "Ürün satışlarında, KDV dahil ve indirim sonrası satış tutarı üzerinden (kargo hariç) %8 + KDV komisyon alınır; oran tüm kategorilerde aynıdır. Platform üzerinden gelen hizmet/uygulama işlerinde de tahsil edilen bedel üzerinden %8 + KDV uygulanır; platform dışında kendi kurduğunuz işlerden komisyon alınmaz. Başvuru, mağaza açılışı ve ürün listeleme ücretsizdir; abonelik, listeleme veya işlem bedeli yoktur. Ayrıca mevzuat gereği %1 e-ticaret stopajı (KDV hariç tutar üzerinden) kesilir.",
   },
   {
     question: "Ürünüme bağlı hizmeti/kurulumu kim yürütür?",
     answer:
-      "Hizmeti/kurulumu baştan sona siz taahhüt eder ve müşteriyle süreci doğrudan siz yönetirsiniz. Biz bu hizmet sürecine karışmayız; yalnızca ürün satışından komisyon alırız.",
+      "Hizmeti/kurulumu siz taahhüt eder ve müşteriyle süreci doğrudan siz yönetirsiniz. Platform dışında kendi kurduğunuz işlerden komisyon alınmaz; platform üzerinden size gelen hizmet/uygulama işlerinde tahsil edilen bedel üzerinden %8 + KDV komisyon uygulanır.",
   },
   {
     question: "Siparişleri nasıl kargolarım?",
     answer:
-      "Gönderiyi siz yaparsınız: (1) Anlaşmalı Kargo — depremtek.com'un anlaşmalı kargosuyla gönderirsiniz, ücreti hak edişinizden düşülür; (2) Kendi Kargonuz — kendi anlaştığınız firmayla gönderirsiniz. Her iki durumda da panelden kargo firmasını ve takip numarasını girersiniz.",
+      "Gönderiyi siz yaparsınız: (1) Anlaşmalı Kargo — depremtek.com'un anlaşmalı kargosuyla gönderirsiniz; desi bazlı kargo bedeli hak edişinizden düşülür, alıcının ödediği kargo payı hak edişinize eklenir; (2) Kendi Kargonuz — kendi anlaştığınız firmayla gönderirsiniz, kesinti yapılmaz. Her iki durumda da panelden kargo firmasını ve takip numarasını girersiniz.",
+  },
+  {
+    question: "Hangi sözleşmeleri kabul ederim?",
+    answer:
+      "Firmamız Ol ya da Bayimiz Ol ile onaylanan her mağaza aynı sözleşmeleri kabul eder: Satıcı Aracılık Sözleşmesi, EK-1 Komisyon, EK-2 Yasaklı Ürünler, EK-3 Hizmet Ortaklığı, Satıcı KVKK Aydınlatma Metni ve Veri Koruma Protokolü. Tüm metinler Sözleşmeler sayfasında yer alır.",
   },
   {
     question: "Başvurum ne kadar sürede sonuçlanır?",
@@ -114,9 +119,10 @@ export default async function FirmaOlPage() {
         <div className="prose prose-slate max-w-none text-ui-fg-subtle space-y-6">
           <p>
             Open your own store on depremtek.com and sell your products to
-            thousands of customers. You run any related service end-to-end
-            yourself; we only take a commission on the products you sell. To
-            apply, please email us at destek@depremtek.market.
+            customers. Applying, opening a store and listing products are
+            free; an 8% + VAT commission applies to your sales, the same in
+            all categories, with no other fees. To apply, please email us at
+            bilgi@depremtek.com.
           </p>
           <div className="pt-8">
             <LocalizedClientLink
@@ -143,8 +149,8 @@ export default async function FirmaOlPage() {
         </h1>
         <p className="text-ui-fg-subtle text-sm sm:text-base leading-relaxed mt-4">
           Deprem ile ilgili her türlü ürün ve hizmet üreten, satan veya hizmet
-          veren işletmenizi tek tıkla ücretsiz kaydedin. Türkiye&apos;nin en
-          kapsamlı deprem firma rehberinde yerinizi alın.
+          veren işletmenizi tek tıkla ücretsiz kaydedin; depremtek.com&apos;daki
+          deprem firma rehberinde yerinizi alın.
         </p>
       </div>
 

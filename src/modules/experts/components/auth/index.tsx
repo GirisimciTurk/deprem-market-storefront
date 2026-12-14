@@ -85,8 +85,12 @@ function SignUp({ show }: { show: (v: ExpertAuthView) => void }) {
         <label className="flex items-start gap-2 mt-4 text-xs text-gray-600 leading-relaxed">
           <input type="checkbox" name="consent" required className="mt-0.5" />
           <span>
-            <LocalizedClientLink href="/kvkk" className="text-brand-600 font-semibold hover:underline" target="_blank">
-              KVKK Aydınlatma Metni
+            <LocalizedClientLink href="/sozlesmeler/uzman-dizini-sozlesmesi" className="text-brand-600 font-semibold hover:underline" target="_blank">
+              Uzman Dizini Üyelik ve Hizmet Sözleşmesi
+            </LocalizedClientLink>
+            &apos;ni kabul ediyorum;{" "}
+            <LocalizedClientLink href="/sozlesmeler/uzman-kvkk-aydinlatma-metni" className="text-brand-600 font-semibold hover:underline" target="_blank">
+              Uzman KVKK Aydınlatma Metni
             </LocalizedClientLink>
             &apos;ni okudum; uzman kartımda paylaşacağım bilgilerin dizinde yayınlanacağını biliyorum.
           </span>

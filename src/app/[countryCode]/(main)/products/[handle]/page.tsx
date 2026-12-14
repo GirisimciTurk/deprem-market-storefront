@@ -100,7 +100,7 @@ export default async function ProductPage(props: Props) {
 
   const images = getImagesForVariant(pricedProduct, selectedVariantId)
 
-  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "https://depremmarket.com"
+  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "https://depremtek.com"
   const productUrl = `${baseUrl}/${params.countryCode}/products/${params.handle}`
 
   // Onaylı yorumlardan AggregateRating (Google yıldızları). Yorum yoksa eklenmez.

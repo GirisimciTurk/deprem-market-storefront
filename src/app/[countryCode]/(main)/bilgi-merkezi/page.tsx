@@ -14,7 +14,7 @@ import {
 export const metadata: Metadata = {
   title: "Bilgi & Eğitim Merkezi — Deprem Hazırlığı Rehberleri",
   description:
-    "Deprem öncesi hazırlık, aile afet planı, çanta hazırlama ve bina güvenliği üzerine doğrulanmış rehberler, eğitim içerikleri ve uzman önerileri.",
+    "Deprem öncesi hazırlık, aile afet planı, çanta hazırlama ve bina güvenliği üzerine rehberler ve eğitim içerikleri.",
 }
 
 const QUICK_LINKS = [
@@ -34,7 +34,7 @@ const QUICK_LINKS = [
     href: "/uzmanlar",
     icon: ShieldCheck,
     title: "Uzman & Uygulayıcı Dizini",
-    desc: "Doğrulanmış mühendis ve uygulayıcılara ulaşın.",
+    desc: "İnşaat mühendisleri ve uygulayıcılara ulaşın; doğrulanan profiller rozetle işaretlenir.",
   },
   {
     href: "/sikca-sorulan-sorular",

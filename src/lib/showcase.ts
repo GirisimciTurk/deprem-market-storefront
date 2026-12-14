@@ -10,7 +10,7 @@ export const SHOWCASE_CATEGORIES = [
   { key: "deals", label: "Fırsat Ürünleri", emoji: "🏷️" },
   { key: "bundles", label: "Set ve Paket İndirimleri", emoji: "📦" },
   { key: "campaigns", label: "Özel Kampanyalar", emoji: "🎯" },
-  { key: "seasonal", label: "Sezonluk ve Limited Ürünler", emoji: "🌟" },
+  { key: "seasonal", label: "Sezonluk ve Sınırlı Sayıda Ürünler", emoji: "🌟" },
 ] as const
 
 export const SHOWCASE_KEYS: string[] = SHOWCASE_CATEGORIES.map((c) => c.key)

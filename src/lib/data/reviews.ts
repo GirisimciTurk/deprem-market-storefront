@@ -3,15 +3,24 @@
 import { revalidatePath } from "next/cache"
 import { GobitError, gobitFetch } from "@lib/gobit/client"
 import { productIdOf } from "@lib/gobit/product-id"
-import { toStoreReview, type DtmProductReview, type StoreReview } from "@lib/util/review"
+import {
+  REVIEW_NOT_ELIGIBLE_MESSAGE,
+  reviewEligibilityStatus,
+  toStoreReview,
+  type DtmProductReview,
+  type DtmReviewEligibility,
+  type ReviewEligibilityStatus,
+  type StoreReview,
+} from "@lib/util/review"
 import { getAuthHeaders } from "./cookies"
 
-export type { StoreReview } from "@lib/util/review"
+export type { StoreReview, ReviewEligibilityStatus } from "@lib/util/review"
 
 // Ürün yorumları dtm üzerinden: herkese açık liste onaylı yorumları
-// fotoğraflarıyla verir; giriş yapmış müşterinin yazdığı yorum ona bağlanır,
-// fotoğrafı yalnız o ekler ve "Yorumlarım"da yalnız o görür. Misafir yorumu
-// doğrudan gobit'e gider (fotoğrafsız, listede görünmez). Yorumlar onay bekler.
+// fotoğraflarıyla verir. Yorumu yalnız ürünü satın alıp teslim almış, giriş
+// yapmış müşteri yazar (ürün başına bir kez); yorum ona bağlanır, fotoğrafı
+// yalnız o ekler ve "Yorumlarım"da yalnız o görür. Misafir yorum yazamaz.
+// Yorumlar yayından önce denetlenir (yapay zekâ + ekip onayı).
 
 type Page = { items: DtmProductReview[]; total: number }
 
@@ -28,41 +37,61 @@ export async function listProductReviews(productHandle: string): Promise<StoreRe
     .catch(() => [])
 }
 
+/**
+ * Giriş yapmış müşteri bu ürünü değerlendirebilir mi? Yalnız müşterinin kendi
+ * siparişlerine bakılır; başkalarının verisi dönmez. Oturum yoksa "guest".
+ */
+export async function getReviewEligibility(productHandle: string): Promise<ReviewEligibilityStatus> {
+  const headers = await getAuthHeaders()
+  if (!headers.cookie) return "guest"
+  const id = await productIdOf(productHandle)
+  if (!id) return "unknown"
+
+  try {
+    const r = await gobitFetch<{ data: DtmReviewEligibility }>(
+      `/store/v1/dtm/products/${encodeURIComponent(id)}/reviews/eligibility`,
+      { headers, cache: "no-store" }
+    )
+    return reviewEligibilityStatus(r.data)
+  } catch (e) {
+    if (e instanceof GobitError && e.status === 401) return "guest"
+    return "unknown"
+  }
+}
+
 export type SubmitReviewResult = {
   success: boolean
   error: string | null
-  /** Giriş yapmış müşterinin yorumu: fotoğraflar bu kimliğe eklenir. */
+  /** Yorumun kimliği: fotoğraflar yazarı olarak bu yoruma eklenir. */
   review_id: string | null
 }
 
-/** Yorum gönderir; giriş varsa müşteriye bağlanır (fotoğraf eklenebilir). Durum: onay bekliyor. */
+/** Giriş yapmış, ürünü satın alıp teslim almış müşterinin yorumunu gönderir. Durum: onay bekliyor. */
 export async function submitReview(input: {
   product_handle: string
   rating: number
   comment: string
   name: string
 }): Promise<SubmitReviewResult> {
+  const headers = await getAuthHeaders()
+  if (!headers.cookie) return { success: false, error: "Değerlendirme yazmak için giriş yapın.", review_id: null }
   const id = await productIdOf(input.product_handle)
   if (!id) return { success: false, error: "Ürün bulunamadı.", review_id: null }
   const body = { rating: input.rating, body: input.comment, author_name: input.name }
-  const headers = await getAuthHeaders()
 
   try {
-    if (headers.cookie) {
-      try {
-        const r = await gobitFetch<{ data: DtmProductReview }>(
-          `/store/v1/dtm/products/${encodeURIComponent(id)}/reviews`,
-          { method: "POST", headers, body }
-        )
-        return { success: true, error: null, review_id: r.data?.id ?? null }
-      } catch (e) {
-        // Oturum düşmüşse yorum misafir yorumu olarak gider.
-        if (!(e instanceof GobitError && e.status === 401)) throw e
-      }
-    }
-    await gobitFetch(`/store/v1/products/${encodeURIComponent(id)}/reviews`, { method: "POST", body })
-    return { success: true, error: null, review_id: null }
+    const r = await gobitFetch<{ data: DtmProductReview }>(
+      `/store/v1/dtm/products/${encodeURIComponent(id)}/reviews`,
+      { method: "POST", headers, body }
+    )
+    return { success: true, error: null, review_id: r.data?.id ?? null }
   } catch (e) {
+    if (e instanceof GobitError && e.status === 401)
+      return { success: false, error: "Oturumunuz kapanmış. Değerlendirme yazmak için yeniden giriş yapın.", review_id: null }
+    if (e instanceof GobitError && e.status === 403)
+      return { success: false, error: REVIEW_NOT_ELIGIBLE_MESSAGE, review_id: null }
+    if (e instanceof GobitError && e.status === 409)
+      return { success: false, error: "Bu ürünü zaten değerlendirdiniz.", review_id: null }
     if (e instanceof GobitError && e.status === 404) return { success: false, error: "Ürün bulunamadı.", review_id: null }
     if (e instanceof GobitError && e.status === 422)
       return { success: false, error: "Lütfen puanı, adınızı ve yorumunuzu kontrol edin.", review_id: null }

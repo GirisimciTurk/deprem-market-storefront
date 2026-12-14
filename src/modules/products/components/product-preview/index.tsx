@@ -9,6 +9,7 @@ import React from "react"
 import FavoriteButton from "@modules/products/components/favorite-button"
 import AddToCartButton from "./add-to-cart-button"
 import StockAlertButton from "@modules/products/components/stock-alert-button"
+import { SATIS_ACIK } from "@lib/config/satis"
 
 // NOT: Eskiden burada handle-bazlı SAHTE rank/rating haritaları + "4.8/Son 4 Ürün/
 // Son 10 Günün En Düşük Fiyatı" uydurma sosyal-kanıt/aciliyet rozetleri vardı.
@@ -91,13 +92,15 @@ export default function ProductPreview({
   const totalInventory =
     product.variants?.reduce((acc, v) => acc + (v.inventory_quantity || 0), 0) ?? 0
   const manageInventory = product.variants?.some((v) => v.manage_inventory) ?? false
-  const isLowStock = manageInventory && totalInventory > 0 && totalInventory <= 10
+  const isLowStock = SATIS_ACIK && manageInventory && totalInventory > 0 && totalInventory <= 10
   const displayStock = totalInventory
 
   // Karttaki hızlı "Sepete Ekle" ilk varyantı ekler; bu yüzden stok kararını da
   // ilk varyanta göre veriyoruz. Stok yoksa buton yerine "Gelince haber ver".
   const firstVariant = product.variants?.[0]
+  // Satış kapalıyken (SATIS_ACIK) stok ne olursa olsun "Gelince haber ver".
   const firstVariantInStock =
+    SATIS_ACIK &&
     !!firstVariant &&
     (!firstVariant.manage_inventory ||
       firstVariant.allow_backorder ||

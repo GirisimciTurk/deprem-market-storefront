@@ -16,29 +16,29 @@ const SHOPPING_FAQS: FaqItem[] = [
   {
     question: "Kargom ne zaman kargolanır ve ne kadar sürede elime ulaşır?",
     answer:
-      "Siparişler, ürünü satan mağaza tarafından hazırlanıp kargoya verilir; bazı mağazalar belirli illere kendi araçlarıyla teslim eder. Tahmini hazırlık ve teslim süresi ürün sayfasında belirtilir. Siparişiniz kargoya verildiğinde takip bilgisi hesabınızdaki Siparişlerim sayfasında görünür.",
+      "Siparişler, ürünü satan mağaza tarafından hazırlanıp kargoya verilir; bazı mağazalar belirli illere kendi araçlarıyla teslim eder. Tahmini hazırlık ve teslim süresi ürün sayfasında satıcı tarafından belirtilir (yasal azami süre 30 gündür). Kargo veya teslimat ücreti, kampanya yoksa ödeme öncesinde sepette gösterilir. Siparişiniz kargoya verildiğinde takip bilgisi hesabınızdaki Siparişlerim sayfasında görünür.",
   },
   {
     question:
-      "Toplu sipariş ve kurumlar için özel çanta içeriği hazırlıyor musunuz?",
+      "Toplu sipariş ve kurumlar için özel içerikli çanta temin edebilir miyim?",
     answer:
-      "Evet! Okullar, şirketler, fabrikalar ve sivil toplum kuruluşları için özel logolu, adetli ve istenilen iç donanıma sahip deprem/ilk yardım çantaları tasarlayıp üretmekteyiz. Toplu/kurumsal sipariş talepleriniz için lütfen İletişim sayfamızdan bizimle iletişime geçin.",
+      "depremtek.com bir pazaryeridir ve ürün üretmez. Okullar, şirketler, fabrikalar ve sivil toplum kuruluşlarının özel logolu, adetli veya istenilen iç donanıma sahip deprem/ilk yardım çantası taleplerini bu ürünleri sunan mağazalara iletiriz. Toplu/kurumsal talepleriniz için İletişim sayfamızdan bize ulaşabilirsiniz.",
   },
   {
     question:
-      "Ürünlerinizin kalitesi ve sertifikaları hakkında bilgi alabilir miyim?",
+      "Ürünlerin kalitesi ve sertifikaları hakkında bilgi alabilir miyim?",
     answer:
-      "depremtek.com bir pazaryeridir; ürünler ilgili mevzuata uygun olarak satıcılar tarafından sunulur. Satıcının ürüne eklediği sertifika ve belge bilgileri ürün sayfasında gösterilir. Bir ürünün belgeleri hakkında ayrıntı almak için ürün sayfasındaki soru-cevap bölümünden satıcıya sorabilirsiniz.",
+      "depremtek.com bir pazaryeridir; ürünleri üretmez, test etmez veya sertifikalandırmaz. Ürünler, ürün sayfasında adı yazan mağaza tarafından satılır. Satıcının eklediği sertifika ve belgeler ürün sayfasında gösterilir; platform tarafından incelenenler “Doğrulanmış” rozetiyle işaretlenir. Garanti, ilgili ürünün üreticisi, ithalatçısı veya satıcısı tarafından sağlanır. Bir ürünün belgeleri hakkında ayrıntı almak için ürün sayfasındaki soru-cevap bölümünden satıcıya sorabilirsiniz.",
   },
   {
     question: "İptal, iade ve değişim süreçleri nasıl işlemektedir?",
     answer:
-      "Tüketici Kanunu gereği satın aldığınız ürünü teslim aldığınız tarihten itibaren 14 gün içerisinde herhangi bir gerekçe göstermeksizin cayma hakkınızı kullanarak iade edebilirsiniz. Ürünün niteliğine ve olağan kullanımına aykırı kullanımdan kaynaklanan değişiklik ve bozulmalardan alıcı sorumludur. Teslimattan sonra koruyucu ambalajı açılmış hijyen ürünleri ve kişiye özel hazırlanan ürünler gibi Mesafeli Sözleşmeler Yönetmeliği md. 15'teki istisnalarda cayma hakkı kullanılamaz. Ayıplı ürünlerde değişim, onarım, bedel iadesi veya indirim haklarınız saklıdır.",
+      "Kargoya verilmemiş siparişinizi ücretsiz iptal edebilirsiniz. Ürünü teslim aldığınız tarihten itibaren 14 gün içinde herhangi bir gerekçe göstermeden cayma hakkınızı kullanabilirsiniz; bildirimi Siparişlerim sayfasındaki iade talebiyle ya da bilgi@depremtek.com adresine veya mağazaya yazılı olarak yaparsınız. Ürünü bildirimden itibaren 14 gün içinde geri gönderirsiniz; satıcının belirttiği anlaşmalı kargo ile iade ücretsizdir. Bedel, cayma bildiriminin satıcıya ulaşmasından itibaren en geç 14 gün içinde ödemenin yapıldığı karta iade edilir. Olağan kullanım iadeye engel değildir; olağan kullanımı aşan değer kaybı talep edilebilir. Teslimattan sonra koruyucu ambalajı açılmış hijyen ürünleri ve kişiye özel hazırlanan ürünler gibi Mesafeli Sözleşmeler Yönetmeliği md. 15'teki istisnalarda cayma hakkı kullanılamaz. Ayıplı ürünlerde değişim, onarım, bedel iadesi veya indirim haklarınız saklıdır; bu durumda kargo masrafı satıcıya aittir.",
   },
   {
     question: "Hangi ödeme yöntemlerini destekliyorsunuz?",
     answer:
-      "Ödemelerinizi kredi kartı veya banka kartıyla, iyzico güvenli ödeme altyapısı üzerinden yapabilirsiniz; kart bilgilerinizi iyzico'nun ödeme sayfasında girer, 3D Secure ile doğrularsınız. Kartınıza uygun taksit seçenekleri iyzico'nun ödeme sayfasında gösterilir; taksitli ödemede bir vade farkı varsa tutarı da orada görünür. Havale/EFT ile ödeme şu an sunulmamaktadır.",
+      "Ödemelerinizi kredi kartı veya banka kartıyla, iyzico güvenli ödeme altyapısı üzerinden yapabilirsiniz; kart bilgilerinizi iyzico'nun ödeme sayfasında girer, 3D Secure ile doğrularsınız. Kartınıza uygun taksit seçenekleri iyzico'nun ödeme sayfasında gösterilir; taksitli ödemede bir vade farkı varsa tutarı da orada görünür. Havale/EFT ve kapıda ödeme seçeneği yoktur.",
   },
 ]
 
@@ -52,7 +52,7 @@ const EXPERT_FAQS: FaqItem[] = [
   {
     question: "Profilim nasıl yayınlanır ve nasıl doğrulanır?",
     answer:
-      "Profilinizdeki bilgiler sizin beyanınızdır. Yayınla dediğinizde kartınız otomatik olarak kontrol edilir (reklam, uygunsuz içerik, konu dışı kart gibi); uygun bulunan kart dizinde görünür, kontrol emin olamazsa ekibimizin incelemesine gider. Diploma, oda (İMO) kaydı ve ilgili belgelerinizi ekibimize ilettiğinizde elle incelenir; uygun bulunursa profilinize “Doğrulanmış” rozeti eklenir.",
+      "Profilinizdeki bilgiler sizin beyanınızdır. Yayınla dediğinizde kartınız otomatik olarak kontrol edilir (reklam, uygunsuz içerik, konu dışı kart gibi); uygun bulunan kart dizinde görünür, kontrol emin olamazsa ekibimizin incelemesine gider. Sistemde belge yükleme yoktur; diploma ve oda (İMO) kaydınızı bilgi@depremtek.com adresinden ekibimize ilettiğinizde elle incelenir; uygun bulunursa profilinize “Doğrulanmış” rozeti eklenir.",
   },
   {
     question: "Hangi uzmanlık alanları var, birden fazla seçebilir miyim?",
@@ -67,7 +67,7 @@ const EXPERT_FAQS: FaqItem[] = [
   {
     question: "Uzman olmak ücretli mi, komisyon var mı?",
     answer:
-      "Hayır. Uzman dizininde yer almak ücretsizdir; üyelik paketi yoktur. Platform işlemin/sözleşmenin içine girmez; komisyon, escrow veya ödeme aracılığı YOKTUR.",
+      "Uzman dizininde yer almak ve profil açmak ücretsizdir; üyelik paketi yoktur. Platform üzerinden ulaşan müşterilerle yaptığınız işlerden de komisyon alınmaz. Platform sizinle müşteri arasındaki sözleşmenin tarafı değildir ve ödemeye aracılık etmez.",
   },
   {
     question: "Müşteriyle iletişim nasıl olacak, telefonum herkese mi açık?",
@@ -132,7 +132,7 @@ export default async function SikcaSorulanSorularPage() {
         <div className="prose prose-slate max-w-none text-ui-fg-subtle space-y-6">
           <p>
             Please check our FAQ in Turkish for detailed questions or contact us
-            directly at destek@depremtek.market.
+            directly at bilgi@depremtek.com.
           </p>
           <div className="pt-8">
             <LocalizedClientLink href="/" className="text-brand-600 hover:underline font-semibold">

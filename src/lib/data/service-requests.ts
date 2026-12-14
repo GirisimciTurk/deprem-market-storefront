@@ -2,7 +2,18 @@
 
 import { randomBytes } from "node:crypto"
 import { cookies as nextCookies } from "next/headers"
-import { gobitData, gobitFetch } from "@lib/gobit/client"
+import { GobitError, gobitData, gobitFetch } from "@lib/gobit/client"
+import { PAYMENT_OPEN_FAILED, paymentOpenErrorMessage, safePaymentPageUrl } from "@lib/util/iyzico-payment"
+import {
+  type EscrowStatus,
+  type ServicePaymentMethod,
+  type ServicePaymentOutcome,
+  type ServicePaymentStatus,
+  type ServicePhase,
+  isServicePhase,
+  paymentMethodOf,
+  paymentStatusOf,
+} from "@lib/util/service-payment"
 import { getAuthHeaders } from "./cookies"
 
 export type ServiceOfferItem = {
@@ -41,20 +52,37 @@ export type StoreServiceRequest = {
   paid_total?: number | null
   payment_status?: "none" | "survey_paid" | "deposit_paid" | "paid" | string
   payments?: ServicePayment[] | null
+  /** iyzico ödeme denemeleri, en yenisi önce. */
+  checkouts?: ServiceCheckout[] | null
+  /** Kartla ödenen tutarın emanet (iyzico) durumu. */
+  escrow_status?: EscrowStatus | string
+  /** Emanetin firmaya aktarılabileceği an (iş bitişi + iptal/iade süresi). */
+  release_at?: string | null
+  /** Müşterinin şu an kartla ödeyebileceği aşamalar. */
+  due_phases?: ServicePhase[]
+  /** Çevrimiçi (iyzico) ödeme açık mı? */
+  online_payment?: boolean
   install_scheduled_at?: string | null
   install_done_at?: string | null
   created_at?: string
 }
 
-export type ServicePhase = "survey" | "deposit" | "balance"
+export type { ServicePhase }
 
+// Bir aşamanın ödeme kaydı. method "iyzico": kartla ödendi, iş bitip iptal
+// süresi dolana kadar iyzico'da tutulur ("approved": firmaya aktarıldı).
+// "manual": operatörün istisnai kaydı.
 export type ServicePayment = {
   phase: ServicePhase
   amount: number
-  status: "pending" | "paid"
-  method?: "paytr" | "manual"
-  merchant_oid?: string | null
+  method: ServicePaymentMethod
+  status: ServicePaymentStatus
   paid_at?: string
+}
+
+export type ServiceCheckout = {
+  phase: ServicePhase
+  status: "pending" | "paid" | "failed" | "refunded" | "approved" | string
   created_at?: string
 }
 
@@ -62,8 +90,9 @@ export type ServicePayment = {
 // hesaba ya da açılışta verilen anahtara (X-Service-Request-Key) cevap verir;
 // başkasına "yok" der. Anahtarı bu sunucu üretir ve misafir talepler için
 // HttpOnly bir çerezde tutar; hiçbir yanıtta dönmez. dtm teklifi tek fiyatla
-// verir; keşif ücreti, kapora ve bakiye operatörce kaydedilir (çevrimiçi
-// tahsilat yok).
+// verir; müşteri vadesi gelen aşamayı (keşif ücreti, kapora, bakiye) iyzico
+// ile kartla öder. Tutar iş bitip iptal/iade süresi dolana kadar iyzico'da
+// tutulur, sonra firmaya aktarılır.
 
 const KEYS = "_gobit_service_keys"
 const KEY_HEADER = "X-Service-Request-Key"
@@ -102,6 +131,11 @@ type DtmServiceRequest = {
   payment_status?: string
   paid_total?: number
   payments?: { phase: ServicePhase; amount: number; method?: string; status?: string; paid_at?: string }[] | null
+  checkouts?: { phase: ServicePhase; status: string; created_at?: string }[] | null
+  escrow_status?: string
+  release_at?: string | null
+  due_phases?: string[] | null
+  online_payment?: boolean
   created_at: string
   decided_at?: string | null
   // İşi yapan: mağazanın uygulama noktası ya da anlaşmalı uzmanı.
@@ -180,10 +214,15 @@ const toRequest = (r: DtmServiceRequest): StoreServiceRequest => ({
   payments: (r.payments ?? []).map((p) => ({
     phase: p.phase,
     amount: lira(p.amount) ?? 0,
-    status: p.status === "paid" ? "paid" : "pending",
-    method: p.method === "paytr" ? "paytr" : "manual",
+    method: paymentMethodOf(p.method),
+    status: paymentStatusOf(p.status),
     paid_at: p.paid_at,
   })),
+  checkouts: (r.checkouts ?? []).map((c) => ({ phase: c.phase, status: c.status, created_at: c.created_at })),
+  escrow_status: r.escrow_status || "none",
+  release_at: r.release_at ?? null,
+  due_phases: (r.due_phases ?? []).filter(isServicePhase),
+  online_payment: !!r.online_payment,
   install_scheduled_at: r.install_scheduled_at ?? null,
   install_done_at: r.install_done_at ?? null,
   created_at: r.created_at,
@@ -248,6 +287,48 @@ export async function decideServiceOffer(
     return { success: true, error: null }
   } catch (e) {
     return { success: false, error: e instanceof Error ? e.message : String(e) }
+  }
+}
+
+/**
+ * Vadesi gelen aşamanın iyzico ödeme sayfasını açar ve adresini döner;
+ * tarayıcı oraya tam sayfa yönlenir (ürün ödemesindeki gibi). Ödeme sonrası
+ * gobit tarayıcıyı Hizmet Taleplerim'e ?odeme=…&talep=…&session=… ile geri
+ * gönderir; orada verifyServicePayment çağrılır.
+ */
+export async function startServicePayment(
+  id: string,
+  phase: ServicePhase
+): Promise<{ payment_page_url?: string; error?: string }> {
+  if (!isServicePhase(phase)) return { error: PAYMENT_OPEN_FAILED }
+  try {
+    const opened = await gobitData<{ payment_page_url?: string }>(
+      `/store/v1/dtm/service-requests/${encodeURIComponent(id)}/payments/${phase}/checkout`,
+      { method: "POST", headers: await headersFor(id), body: {} }
+    )
+    const url = safePaymentPageUrl(opened?.payment_page_url)
+
+    return url ? { payment_page_url: url } : { error: PAYMENT_OPEN_FAILED }
+  } catch (e) {
+    if (e instanceof GobitError) return { error: paymentOpenErrorMessage(e) }
+    return { error: PAYMENT_OPEN_FAILED }
+  }
+}
+
+/** iyzico dönüşünde ödemeyi doğrular (success | pending | failed). */
+export async function verifyServicePayment(
+  id: string,
+  sessionId: string
+): Promise<{ outcome: ServicePaymentOutcome | null; error: string | null }> {
+  try {
+    const out = await gobitData<{ outcome?: string }>(
+      `/store/v1/dtm/service-requests/${encodeURIComponent(id)}/payments/verify`,
+      { method: "POST", headers: await headersFor(id), body: { session_id: sessionId } }
+    )
+    const o = out?.outcome
+    return { outcome: o === "success" || o === "pending" || o === "failed" ? o : null, error: null }
+  } catch (e) {
+    return { outcome: null, error: e instanceof Error ? e.message : String(e) }
   }
 }
 

@@ -1,16 +1,18 @@
 "use client"
 
-import React, { useState, useRef } from "react"
+import React, { useState, useRef, useEffect } from "react"
 import Image from "next/image"
-import { submitReview, uploadReviewPhoto } from "@lib/data/reviews"
+import { getReviewEligibility, submitReview, uploadReviewPhoto } from "@lib/data/reviews"
+import { reviewEligibilityMessage, type ReviewEligibilityStatus } from "@lib/util/review"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import { fileToResizedPhoto, MAX_PHOTOS, type ReviewPhoto } from "./review-utils"
 
 /**
- * Değerlendirme gönderme formu — tüm form state'ini kendi içinde tutar; başarılı
- * gönderimde yorum onay bekler, liste güncellenmez. Fotoğraflar yorum yazıldıktan
- * sonra yazarı olarak eklenir; bu yüzden yalnız giriş yapmış müşteri fotoğraf
- * ekleyebilir. `onClose` form panelini kapatır (Vazgeç / Tamam).
+ * Değerlendirme paneli. Yorumu yalnız ürünü satın alıp teslim almış, giriş
+ * yapmış müşteri yazar: misafir giriş yapmaya çağrılır, uygun olmayan müşteri
+ * formun yerinde nedenini görür, uygun müşteri formu doldurur. Uygunluk
+ * sunucuda, müşterinin yalnız kendi siparişlerinden okunur; gönderimde dtm
+ * aynı kuralı yeniden uygular. `onClose` paneli kapatır.
  */
 export default function ReviewForm({
   productHandle,
@@ -21,6 +23,80 @@ export default function ReviewForm({
   isLoggedIn: boolean
   onClose: () => void
 }) {
+  const [status, setStatus] = useState<ReviewEligibilityStatus | "checking">(isLoggedIn ? "checking" : "guest")
+
+  useEffect(() => {
+    if (!isLoggedIn) {
+      setStatus("guest")
+      return
+    }
+    let active = true
+    setStatus("checking")
+    getReviewEligibility(productHandle)
+      .then((s) => {
+        if (active) setStatus(s)
+      })
+      .catch(() => {
+        if (active) setStatus("unknown")
+      })
+    return () => {
+      active = false
+    }
+  }, [productHandle, isLoggedIn])
+
+  if (status === "eligible") {
+    return <ReviewFormFields productHandle={productHandle} onClose={onClose} />
+  }
+
+  return (
+    <div className="bg-gray-50 p-6 rounded-2xl border border-gray-100">
+      <h3 className="font-bold text-gray-900 mb-3 text-base">Değerlendirmeniz</h3>
+      {status === "checking" ? (
+        <p className="text-sm text-gray-500 font-medium" role="status">
+          Değerlendirme yazıp yazamayacağınız kontrol ediliyor...
+        </p>
+      ) : (
+        <div className="space-y-3">
+          <p className="text-sm text-gray-700 font-medium" role="status">
+            {reviewEligibilityMessage(status)}
+          </p>
+          {status === "guest" && (
+            <LocalizedClientLink
+              href="/account"
+              className="inline-block bg-brand-650 hover:bg-brand-700 text-white font-bold py-2 px-5 rounded-lg text-sm transition-colors"
+            >
+              Giriş Yap
+            </LocalizedClientLink>
+          )}
+          {status === "already_reviewed" && (
+            <LocalizedClientLink
+              href="/account/yorumlarim"
+              className="inline-block text-sm font-bold text-brand-600 hover:underline"
+            >
+              Yorumlarım
+            </LocalizedClientLink>
+          )}
+        </div>
+      )}
+      <div className="flex justify-end pt-4">
+        <button
+          type="button"
+          onClick={onClose}
+          className="bg-white border border-gray-250 text-gray-700 hover:bg-gray-50 font-bold py-2 px-4 rounded-lg text-sm transition-colors cursor-pointer"
+        >
+          Kapat
+        </button>
+      </div>
+    </div>
+  )
+}
+
+/**
+ * Uygun müşterinin formu — tüm form state'ini kendi içinde tutar; başarılı
+ * gönderimde yorum onay bekler, liste güncellenmez. Fotoğraflar yorum
+ * yazıldıktan sonra yazarı olarak eklenir.
+ */
+function ReviewFormFields({ productHandle, onClose }: { productHandle: string; onClose: () => void }) {
   const [formName, setFormName] = useState("")
   const [formRating, setFormRating] = useState(5)
   const [formComment, setFormComment] = useState("")
@@ -78,7 +154,7 @@ export default function ReviewForm({
 
     if (formPhotos.length > 0) {
       if (!res.review_id) {
-        setPhotoNotice("Oturumunuz kapandığı için fotoğraflar eklenemedi; yorumunuz fotoğrafsız gönderildi.")
+        setPhotoNotice("Fotoğraflar eklenemedi; yorumunuz fotoğrafsız gönderildi. Fotoğrafları Hesabım › Yorumlarım sayfasından ekleyebilirsiniz.")
       } else {
         let failed = 0
         let lastError: string | null = null
@@ -187,16 +263,7 @@ export default function ReviewForm({
             />
           </div>
 
-          {/* Photo Upload Area — yalnız giriş yapmış müşteri (fotoğraf yorumun yazarına bağlanır) */}
-          {!isLoggedIn ? (
-            <p className="text-xs text-gray-500">
-              Yorumunuza fotoğraf eklemek için{" "}
-              <LocalizedClientLink href="/account" className="font-bold text-brand-600 hover:underline">
-                giriş yapın
-              </LocalizedClientLink>
-              .
-            </p>
-          ) : (
+          {/* Photo Upload Area — fotoğraf yorumun yazarına bağlanır */}
           <div>
             <label className="block text-xs font-bold text-gray-700 uppercase mb-1.5">Fotoğraf Ekle</label>
             <div className="flex items-center gap-3 flex-wrap">
@@ -233,7 +300,6 @@ export default function ReviewForm({
               ))}
             </div>
           </div>
-          )}
 
           {submitError && (
             <p className="text-sm font-semibold text-brand-600">
@@ -254,7 +320,7 @@ export default function ReviewForm({
               disabled={submitting}
               className="bg-brand-650 hover:bg-brand-700 text-white font-extrabold py-2 px-6 rounded-lg text-sm transition-colors shadow-sm cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
             >
-              {submitting ? (formPhotos.length > 0 && isLoggedIn ? "Gönderiliyor, fotoğraflar yükleniyor..." : "Gönderiliyor...") : "Gönder"}
+              {submitting ? (formPhotos.length > 0 ? "Gönderiliyor, fotoğraflar yükleniyor..." : "Gönderiliyor...") : "Gönder"}
             </button>
           </div>
         </div>

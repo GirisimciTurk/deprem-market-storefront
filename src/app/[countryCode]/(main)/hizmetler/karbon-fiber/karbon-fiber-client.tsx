@@ -18,7 +18,7 @@ const STEPS = [
   ["2", "Yüz Yüze Görüşme", "Sizi arayıp buluşuyoruz; binanızı birlikte inceliyoruz."],
   ["3", "Anlaşma", "Malzeme ve uygulama için fiyatı ve takvimi birlikte netleştiriyoruz."],
   ["4", "Tedarik & Uygulama", "Karbon fiber sahaya gelir, ustamız güçlendirmeyi uygular."],
-  ["5", "Kabul & Garanti", "İşi onaylarsınız; garanti belgesi ve bakım planı verilir."],
+  ["5", "Kabul & Garanti", "İşi onaylarsınız; uygulamayı yapan firmanın ve malzeme üreticisinin garanti belgesi ile bakım planı verilir."],
 ] as const
 
 const emptyForm = {
@@ -214,7 +214,7 @@ export default function KarbonFiberClient() {
               <li>Çeliğe göre çok daha hafif, yüksek mukavemet</li>
               <li>Kolon kesitini büyütmeden güçlendirme</li>
               <li>Hızlı uygulama, az toz/molozsuz işçilik</li>
-              <li>Malzeme ve uygulama tek elden, garantili</li>
+              <li>Malzeme ve uygulama tek elden; garanti, uygulamayı yapan firma ve malzeme üreticisi tarafından verilir</li>
             </ul>
           </div>
         </aside>

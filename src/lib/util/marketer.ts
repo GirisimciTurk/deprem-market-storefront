@@ -78,7 +78,7 @@ export const kindLabel = (kind: string) => KIND_LABELS[kind] ?? kind
 const SOURCE_LABELS: Record<string, string> = {
   account: "Hesaptan",
   checkout: "Siparişte",
-  operator: "depremTek tarafından",
+  operator: "depremtek.com tarafından",
 }
 
 export const buyerSourceLabel = (source: string) => SOURCE_LABELS[source] ?? source

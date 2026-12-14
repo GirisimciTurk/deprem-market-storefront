@@ -177,7 +177,7 @@ export default async function Footer() {
               © {new Date().getFullYear()} depremtek.com. Tüm hakları saklıdır.
             </Text>
             <span className="text-xs text-ui-fg-subtle">
-              Bu e-ticaret sitesi bir <strong>DEV YAPIMCILIK YAYINCILIK SAN. TİC. LTD. ŞTİ.</strong> iştirakidir.
+              depremtek.com, <strong>DEV YAPIMCILIK YAYINCILIK SAN. TİC. LTD. ŞTİ.</strong> tarafından işletilmektedir.
             </span>
             {/* Yasal bant: SSS, KVKK, Ön Bilgilendirme ve çerez bağlantıları burada
                 (kolonlar beşer bağlantıyla sınırlı). CookieConsentTrigger sitedeki
@@ -202,6 +202,9 @@ export default async function Footer() {
               </LocalizedClientLink>
               <LocalizedClientLink href="/cerez-politikasi" className="hover:text-ui-fg-base">
                 Çerez Politikası
+              </LocalizedClientLink>
+              <LocalizedClientLink href="/sozlesmeler" className="hover:text-ui-fg-base">
+                Tüm Sözleşmeler
               </LocalizedClientLink>
               <CookieConsentTrigger />
             </div>

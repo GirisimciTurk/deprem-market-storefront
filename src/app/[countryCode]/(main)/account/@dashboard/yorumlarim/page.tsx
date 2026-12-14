@@ -24,7 +24,7 @@ export default async function ReviewsPage() {
           ⭐ Yorumlarım
         </h1>
         <p className="text-xs text-ui-fg-muted mt-1">
-          Satın aldığınız ürünler hakkında yaptığınız değerlendirmeler ve onay durumları.
+          Ürünler hakkında yaptığınız değerlendirmeler ve onay durumları.
         </p>
       </div>
 

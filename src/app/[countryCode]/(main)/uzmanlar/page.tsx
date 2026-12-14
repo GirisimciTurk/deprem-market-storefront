@@ -198,7 +198,7 @@ export default async function UzmanlarPage({
             </h2>
             <p className="text-sm text-ui-fg-muted">
               {isTr
-                ? "Ücretsiz profil oluşturun; bölgenizdeki bina sahiplerinden talep alın. Belgelerinizi yükleyerek doğrulanmış rozeti kazanın."
+                ? "Ücretsiz profil oluşturun; bölgenizdeki bina sahiplerinden talep alın. Diploma ve oda kaydınızı ekibimize ileterek “Doğrulanmış” rozeti alabilirsiniz."
                 : "Create a free profile and receive requests from building owners in your area."}
             </p>
           </div>

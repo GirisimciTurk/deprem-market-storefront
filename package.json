@@ -16,7 +16,9 @@
     "lint": "next lint",
     "analyze": "ANALYZE=true next build",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "hukuk": "node scripts/hukuk-derle.mjs",
+    "prebuild": "node scripts/hukuk-derle.mjs"
   },
   "dependencies": {
     "@headlessui/react": "^2.2.0",

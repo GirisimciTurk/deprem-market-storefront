@@ -70,7 +70,7 @@ export default function MarketerReferralCard({ initial }: { initial: BuyerReferr
       ) : (
         <form onSubmit={submit} className="mt-2 space-y-2">
           <p className="text-xs text-ui-fg-muted">
-            Sizi bir depremTek pazarlamacısı yönlendirdiyse kodunu girin. Ödediğiniz fiyat değişmez.
+            Sizi bir depremtek.com pazarlamacısı yönlendirdiyse kodunu girin. Ödediğiniz fiyat değişmez.
           </p>
           <div className="flex gap-2">
             <input

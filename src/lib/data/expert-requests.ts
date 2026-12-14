@@ -4,6 +4,7 @@ import { revalidateTag } from "next/cache"
 import { GobitError, gobitData, gobitFetch } from "@lib/gobit/client"
 import { getAuthHeaders } from "./cookies"
 import type { ExpertReview } from "./experts"
+import { EXPERT_REVIEW_NOT_ELIGIBLE_MESSAGE, type ExpertReviewEligibility } from "@lib/util/review"
 
 /** Uzmana iletişim talebi (dtm): giriş gerekir. */
 export async function sendExpertRequest(
@@ -31,10 +32,33 @@ export async function sendExpertRequest(
   }
 }
 
-/** Uzmana değerlendirme (dtm): giriş gerekir; her hesap bir uzmana bir kez yazar. */
+/**
+ * Hesap bu uzmanı değerlendirebilir mi; değerlendirmenin bağlanabileceği işler
+ * (uzmanın tamamladığı hizmet işleri ve yanıtladığı talepler). Yalnız hesabın
+ * kendi işleri döner. Giriş yoksa null.
+ */
+export async function getExpertReviewEligibility(slug: string): Promise<ExpertReviewEligibility | null> {
+  const headers = await getAuthHeaders()
+  if (!headers.cookie) return null
+  return gobitData<ExpertReviewEligibility>(`/store/v1/dtm/experts/${encodeURIComponent(slug)}/reviews/eligibility`, {
+    headers,
+    cache: "no-store",
+  })
+    .then((r) => ({ eligible: !!r.eligible, reviewed: !!r.reviewed, jobs: r.jobs ?? [] }))
+    .catch((e) => {
+      if (e instanceof GobitError && e.status === 401) return null
+      throw e
+    })
+}
+
+/**
+ * Uzmana değerlendirme (dtm): giriş gerekir; yalnız uzmandan platform
+ * üzerinden hizmet almış hesap yazar ve yorum o işe bağlanır (job_id). Her
+ * hesap bir uzmana bir kez yazar.
+ */
 export async function writeExpertReview(
   slug: string,
-  input: { author_name: string; rating: number; body: string; declaration: boolean; job_id?: string }
+  input: { author_name: string; rating: number; body: string; job_id: string }
 ): Promise<{ success: boolean; error: string | null; unauthorized?: boolean }> {
   const headers = await getAuthHeaders()
   if (!headers.cookie) {
@@ -48,8 +72,7 @@ export async function writeExpertReview(
         author_name: input.author_name,
         rating: input.rating,
         body: input.body,
-        declaration: input.declaration,
-        job_id: input.job_id ?? "",
+        job_id: input.job_id,
       },
     })
     // Kart puanı ve yorum listesi "experts" etiketiyle önbellekte.
@@ -81,7 +104,7 @@ function reviewError(e: unknown): { error: string; unauthorized?: boolean } {
   if (e.status === 404) return { error: "Bu profil artık yayında değil." }
   if (e.status === 429) return { error: "Çok fazla deneme yapıldı; biraz sonra tekrar deneyin." }
   if (/own card/.test(e.message)) return { error: "Kendi profilinizi değerlendiremezsiniz." }
-  if (/not a job this expert/.test(e.message)) return { error: "Bu iş numarası bu uzmanın tamamladığı bir işe ait değil." }
-  if (e.status === 403) return { error: "Bu iş numarası hesabınızdan açılmış bir talebe ait değil." }
+  if (e.status === 403) return { error: EXPERT_REVIEW_NOT_ELIGIBLE_MESSAGE }
+  if (e.status === 422 && /işi seçin/.test(e.message)) return { error: "Lütfen değerlendirdiğiniz işi seçin." }
   return { error: "Değerlendirme gönderilemedi. Lütfen bilgileri kontrol edip tekrar deneyin." }
 }

@@ -75,3 +75,70 @@ export function toStoreReview(r: DtmProductReview, productHandle = ""): StoreRev
 
 /** Bir yoruma eklenebilecek en çok fotoğraf (dtm 7.'yi 409 ile reddeder). */
 export const MAX_REVIEW_PHOTOS = 6
+
+// Kimler yorum yazabilir (2026-12-14, "yorum sadece alanlar"): yalnız ürünü
+// satın alıp teslim almış, giriş yapmış müşteri; ürün başına bir yorum. dtm
+// formu göstermeden önce sorulur (/store/v1/dtm/products/{id}/reviews/eligibility).
+
+/** Formun durumu: misafir, uygun ya da neden uygun olmadığı. */
+export type ReviewEligibilityStatus =
+  | "guest"
+  | "eligible"
+  | "not_purchased"
+  | "not_delivered"
+  | "already_reviewed"
+  | "unknown"
+
+/** dtm'nin uygunluk cevabı. */
+export type DtmReviewEligibility = { eligible: boolean; reason?: string }
+
+export const REVIEW_NOT_ELIGIBLE_MESSAGE =
+  "Yalnızca bu ürünü satın alıp teslim almış müşteriler değerlendirme yazabilir."
+
+/** dtm'nin cevabını formun durumuna çevirir; tanınmayan bir neden "uygun değil" sayılır. */
+export function reviewEligibilityStatus(r: DtmReviewEligibility | null | undefined): ReviewEligibilityStatus {
+  if (!r) return "unknown"
+  if (r.eligible) return "eligible"
+  if (r.reason === "not_delivered" || r.reason === "already_reviewed") return r.reason
+
+  return "not_purchased"
+}
+
+/** Uygun olmayan müşteriye formun yerinde gösterilen açıklama. */
+export function reviewEligibilityMessage(status: ReviewEligibilityStatus): string {
+  switch (status) {
+    case "guest":
+      return "Değerlendirme yazmak için giriş yapın. Yalnızca bu ürünü satın alıp teslim almış müşteriler değerlendirme yazabilir."
+    case "not_delivered":
+      return "Siparişiniz teslim edildikten sonra bu ürünü değerlendirebilirsiniz."
+    case "already_reviewed":
+      return "Bu ürünü zaten değerlendirdiniz. Yorumlarınızı Hesabım › Yorumlarım sayfasından görebilirsiniz."
+    case "unknown":
+      return "Değerlendirme durumunuz şu an okunamadı. Lütfen daha sonra tekrar deneyin."
+    case "eligible":
+      return ""
+    default:
+      return REVIEW_NOT_ELIGIBLE_MESSAGE
+  }
+}
+
+// Uzman değerlendirmesi: yalnız uzmandan platform üzerinden hizmet almış
+// müşteri yazar; yorum, müşterinin uzmanla bir işine bağlanır — uzmanın
+// tamamladığı bir hizmet işi ("Doğrulanmış iş") ya da uzmanın yanıtladığı bir
+// talep (/store/v1/dtm/experts/{slug}/reviews/eligibility).
+
+/** Değerlendirmenin bağlanabileceği iş: hizmet işi (job) ya da yanıtlanmış talep (request). */
+export type ExpertReviewJob = { id: string; kind: "job" | "request"; title: string; at: string }
+
+export type ExpertReviewEligibility = { eligible: boolean; reviewed: boolean; jobs: ExpertReviewJob[] }
+
+export const EXPERT_REVIEW_NOT_ELIGIBLE_MESSAGE =
+  "Yalnızca bu uzmandan platform üzerinden hizmet almış müşteriler değerlendirme yazabilir."
+
+/** Seçim listesinde bir iş: başlığı, türü ve kısa numarası. */
+export function expertReviewJobLabel(j: ExpertReviewJob): string {
+  const kind = j.kind === "job" ? "Tamamlanan iş" : "Yanıtlanan talep"
+  const date = j.at ? new Date(j.at).toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" }) : ""
+
+  return [j.title, kind, date].filter(Boolean).join(" · ") + ` · #${j.id.slice(-6).toUpperCase()}`
+}

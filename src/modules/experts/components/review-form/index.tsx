@@ -1,10 +1,15 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { usePathname, useRouter } from "next/navigation"
 import { Star, PenLine, Send } from "lucide-react"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
-import { writeExpertReview } from "@lib/data/expert-requests"
+import { getExpertReviewEligibility, writeExpertReview } from "@lib/data/expert-requests"
+import {
+  EXPERT_REVIEW_NOT_ELIGIBLE_MESSAGE,
+  expertReviewJobLabel,
+  type ExpertReviewJob,
+} from "@lib/util/review"
 
 const inputCls =
   "w-full border border-ui-border-base rounded-lg px-3.5 py-2 bg-ui-bg-base text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all"
@@ -13,22 +18,23 @@ const RATING_LABELS = ["", "Çok kötü", "Kötü", "Orta", "İyi", "Çok iyi"]
 const BODY_MAX = 2000
 
 /**
- * "Değerlendir" — oturum açmış ziyaretçi uzmana puan ve yorum bırakır. Satın
- * alma bağı yok; yazar bunun kendi deneyimi olduğunu beyan eder. Hesabın bu
- * uzmana platformda yaptırdığı bir işi seçerse yorum "Doğrulanmış iş" rozeti alır.
+ * "Değerlendir" — yalnız bu uzmandan platform üzerinden hizmet almış, oturum
+ * açmış müşteri uzmana puan ve yorum bırakır. Yorum, müşterinin uzmanla bir
+ * işine bağlanır: uzmanın tamamladığı bir hizmet işi ("Doğrulanmış iş"
+ * rozeti) ya da uzmanın yanıtladığı bir talep. Uygun iş yoksa form yerine
+ * açıklama görünür. Uygunluk sunucuda, hesabın yalnız kendi işlerinden okunur.
  */
 export default function ExpertReviewForm({
   slug,
   expertName,
   signedIn,
   defaultName = "",
-  jobs = [],
 }: {
   slug: string
   expertName: string
   signedIn: boolean
   defaultName?: string
-  /** Hesabın bu uzmana yaptırıp tamamlanan işleri. */
+  /** Eski çağıranlar için; işler artık uygunluk okumasından gelir. */
   jobs?: { id: string; title: string }[]
 }) {
   const router = useRouter()
@@ -38,14 +44,38 @@ export default function ExpertReviewForm({
   const [hover, setHover] = useState(0)
   const [name, setName] = useState(defaultName)
   const [body, setBody] = useState("")
-  const [jobId, setJobId] = useState(jobs.length === 1 ? jobs[0].id : "")
-  const [declaration, setDeclaration] = useState(false)
+  const [jobs, setJobs] = useState<ExpertReviewJob[]>([])
+  const [jobId, setJobId] = useState("")
+  const [gate, setGate] = useState<"checking" | "eligible" | "not_eligible" | "reviewed" | "unknown">("checking")
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle")
   const [error, setError] = useState("")
   const [needsLogin, setNeedsLogin] = useState(!signedIn)
 
   // LocalizedClientLink ülke kodunu kendisi ekler; pathname onu zaten içerir.
   const loginHref = `/account?redirect=${encodeURIComponent(`${pathname}#degerlendirmeler`)}`
+
+  useEffect(() => {
+    if (!open || needsLogin) return
+    let active = true
+    setGate("checking")
+    getExpertReviewEligibility(slug)
+      .then((r) => {
+        if (!active) return
+        if (!r) {
+          setNeedsLogin(true)
+          return
+        }
+        setJobs(r.jobs)
+        setJobId(r.jobs.length === 1 ? r.jobs[0].id : "")
+        setGate(r.reviewed ? "reviewed" : r.eligible ? "eligible" : "not_eligible")
+      })
+      .catch(() => {
+        if (active) setGate("unknown")
+      })
+    return () => {
+      active = false
+    }
+  }, [open, needsLogin, slug])
 
   if (status === "success") {
     return (
@@ -78,6 +108,29 @@ export default function ExpertReviewForm({
     )
   }
 
+  if (gate !== "eligible") {
+    const message =
+      gate === "checking"
+        ? "Değerlendirme yazıp yazamayacağınız kontrol ediliyor..."
+        : gate === "reviewed"
+          ? "Bu uzmanı daha önce değerlendirdiniz."
+          : gate === "unknown"
+            ? "Değerlendirme durumunuz şu an okunamadı. Lütfen daha sonra tekrar deneyin."
+            : `${EXPERT_REVIEW_NOT_ELIGIBLE_MESSAGE} Değerlendirme, ${expertName} adlı uzmanın sizin için tamamladığı bir hizmet işine ya da yanıtladığı bir talebinize bağlanır.`
+    return (
+      <div className="border border-ui-border-base rounded-xl bg-ui-bg-subtle p-4 text-sm text-ui-fg-subtle space-y-2">
+        <p role="status">{message}</p>
+        <button
+          type="button"
+          onClick={() => setOpen(false)}
+          className="text-sm text-ui-fg-muted hover:text-ui-fg-base"
+        >
+          Kapat
+        </button>
+      </div>
+    )
+  }
+
   const loading = status === "loading"
   const shown = hover || rating
 
@@ -88,8 +141,8 @@ export default function ExpertReviewForm({
       setStatus("error")
       return
     }
-    if (!declaration) {
-      setError("Lütfen değerlendirmenin kendi deneyiminiz olduğunu onaylayın.")
+    if (!jobId) {
+      setError("Lütfen değerlendirdiğiniz işi seçin.")
       setStatus("error")
       return
     }
@@ -99,8 +152,7 @@ export default function ExpertReviewForm({
       author_name: name.trim(),
       rating,
       body: body.trim(),
-      declaration,
-      job_id: jobId.trim() || undefined,
+      job_id: jobId,
     })
     if (res.success) {
       setStatus("success")
@@ -187,44 +239,34 @@ export default function ExpertReviewForm({
         </p>
       </div>
 
-      {jobs.length > 0 && (
-        <div>
-          <label htmlFor="review-job" className="text-xs font-semibold text-ui-fg-base">
-            Bu uzmana yaptırdığınız iş
-          </label>
-          <select
-            id="review-job"
-            disabled={loading}
-            value={jobId}
-            onChange={(e) => setJobId(e.target.value)}
-            className={`${inputCls} mt-1`}
-          >
-            <option value="">Seçmeden devam et</option>
-            {jobs.map((j) => (
-              <option key={j.id} value={j.id}>
-                {j.title} · #{j.id.slice(-6).toUpperCase()}
-              </option>
-            ))}
-          </select>
-          <p className="text-[0.7rem] text-ui-fg-muted mt-1">
-            İşi seçerseniz yorumunuz &quot;Doğrulanmış iş&quot; rozetiyle görünür.
-          </p>
-        </div>
-      )}
-
-      <label className="flex items-start gap-2 text-xs text-ui-fg-subtle cursor-pointer">
-        <input
-          type="checkbox"
-          checked={declaration}
+      <div>
+        <label htmlFor="review-job" className="text-xs font-semibold text-ui-fg-base">
+          Değerlendirdiğiniz iş *
+        </label>
+        <select
+          id="review-job"
+          required
           disabled={loading}
-          onChange={(e) => setDeclaration(e.target.checked)}
-          className="mt-0.5 accent-brand-600"
-        />
-        <span>
-          Bu değerlendirme bu uzmanla yaşadığım <strong>kendi deneyimimdir</strong>;
-          karalama, reklam veya kişisel veri içermez. *
-        </span>
-      </label>
+          value={jobId}
+          onChange={(e) => setJobId(e.target.value)}
+          className={`${inputCls} mt-1`}
+        >
+          {jobs.length > 1 && <option value="">İşi seçin</option>}
+          {jobs.map((j) => (
+            <option key={j.id} value={j.id}>
+              {expertReviewJobLabel(j)}
+            </option>
+          ))}
+        </select>
+        <p className="text-[0.7rem] text-ui-fg-muted mt-1">
+          Uzmanın tamamladığı bir hizmet işine bağlanan yorumlar &quot;Doğrulanmış iş&quot; rozetiyle görünür.
+        </p>
+      </div>
+
+      <p className="text-xs text-ui-fg-subtle">
+        Değerlendirmeniz bu uzmanla yaşadığınız kendi deneyiminiz olmalı; karalama, reklam veya kişisel veri
+        içermemelidir.
+      </p>
 
       <div className="flex items-center gap-3">
         <button

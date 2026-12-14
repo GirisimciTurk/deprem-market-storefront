@@ -1,6 +1,6 @@
 "use server"
 
-import { gobitData, gobitFetch } from "@lib/gobit/client"
+import { GobitError, gobitData, gobitFetch } from "@lib/gobit/client"
 import { getAuthHeaders } from "./cookies"
 
 export type StoreSellerReview = {
@@ -74,6 +74,21 @@ export async function submitSellerReview(input: {
     })
     return { success: true, error: null }
   } catch (e) {
-    return { success: false, error: e instanceof Error ? e.message : String(e) }
+    return { success: false, error: sellerReviewError(e) }
   }
+}
+
+// dtm'nin cevabını müşteriye Türkçe anlatır. Mağazayı yalnız o mağazadan
+// satın alıp teslim almış müşteri, sipariş başına bir kez değerlendirir.
+function sellerReviewError(e: unknown): string {
+  if (!(e instanceof GobitError)) return "Değerlendirmeniz gönderilemedi. Lütfen daha sonra tekrar deneyin."
+  if (e.status === 403 && e.code === "depremtek_review_not_eligible")
+    return "Yalnızca bu mağazadan satın alıp teslim almış müşteriler değerlendirme yazabilir."
+  if (e.status === 403) return "Bu sipariş bu e-posta adresine ait değil."
+  if (e.status === 409 && /zaten/.test(e.message)) return "Bu sipariş için mağazayı zaten değerlendirdiniz."
+  if (e.status === 409) return "Bu sipariş bu mağazadan ürün içermiyor."
+  if (e.status === 404) return "Sipariş ya da mağaza bulunamadı."
+  if (e.status === 422) return "Lütfen puanı, adınızı ve yorumunuzu kontrol edin."
+  if (e.status === 429) return "Çok fazla deneme yapıldı. Lütfen biraz sonra tekrar deneyin."
+  return "Değerlendirmeniz gönderilemedi. Lütfen daha sonra tekrar deneyin."
 }

@@ -11,6 +11,7 @@ import { useEffect, useMemo, useRef, useState } from "react"
 import ProductPrice from "../product-price"
 import MobileActions from "./mobile-actions"
 import StockAlertButton from "../stock-alert-button"
+import { SATIS_ACIK } from "@lib/config/satis"
 import { useRouter } from "next/navigation"
 import { getProductPrice } from "@lib/util/get-product-price"
 import { track } from "@lib/util/analytics"
@@ -118,7 +119,13 @@ export default function ProductActions({
   }, [selectedVariant, isValidVariant])
 
   // check if the selected variant is in stock
+  // Satış kapalıyken (SATIS_ACIK) her varyant "tükenmiş" gibi davranır: sepete
+  // ekleme yerine "Gelince haber ver" çıkar, aciliyet uyarısı gizlenir.
   const inStock = useMemo(() => {
+    if (!SATIS_ACIK) {
+      return false
+    }
+
     // If we don't manage inventory, we can always add to cart
     if (selectedVariant && !selectedVariant.manage_inventory) {
       return true

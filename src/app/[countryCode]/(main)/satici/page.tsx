@@ -1,5 +1,5 @@
 import { Metadata } from "next"
-import { Star, Store } from "lucide-react"
+import { BadgeCheck, Star, Store } from "lucide-react"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import { toReachableImageUrl } from "@lib/util/image-url"
 import { listSellers } from "@lib/data/sellers"
@@ -20,6 +20,27 @@ export default async function SellersIndexPage() {
 
   return (
     <div className="content-container max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+      {/* Kurucu firma bandı: pazaryeri yeni açılıyor, ilk satıcılar "kurucu
+          firma" olarak alınıyor. */}
+      <div className="mb-8 flex flex-col sm:flex-row sm:items-center gap-4 rounded-2xl bg-gradient-to-r from-brand-700 to-brand-500 px-5 py-4 sm:px-6 text-white shadow-md">
+        <BadgeCheck className="hidden sm:block w-9 h-9 shrink-0" aria-hidden />
+        <div className="flex-1">
+          <p className="text-lg sm:text-xl font-extrabold tracking-tight">
+            Kurucu firmaları kabul ediyoruz
+          </p>
+          <p className="text-sm text-white/85 mt-0.5">
+            depremtek.com&apos;un ilk satıcıları arasında yerinizi alın; mağazanızı
+            pazaryeri büyümeden açın.
+          </p>
+        </div>
+        <LocalizedClientLink
+          href="/firma-ol"
+          className="inline-flex items-center justify-center rounded-xl bg-white px-5 py-2.5 text-sm font-bold text-brand-700 hover:bg-brand-50 transition-colors whitespace-nowrap"
+        >
+          Kurucu Firma Olun
+        </LocalizedClientLink>
+      </div>
+
       <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-8">
         <div>
           <span className="text-xs font-semibold tracking-wider text-brand-600 uppercase">
@@ -31,7 +52,7 @@ export default async function SellersIndexPage() {
           <p className="text-sm text-ui-fg-subtle mt-2 max-w-xl">
             Başvurusu incelenip onaylanan satıcılarımızın mağazalarını keşfedin.
             “Güvenilir Mağaza” rozeti, zamanında teslimat ve yüksek puanla öne
-            çıkan mağazalara verilir. Siz de firmamız olup kendi mağazanızı
+            çıkan mağazalara verilir. Siz de firmamız olarak kendi mağazanızı
             açabilirsiniz.
           </p>
         </div>

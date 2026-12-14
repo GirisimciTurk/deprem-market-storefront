@@ -79,10 +79,17 @@ const Register = ({ setCurrentView }: Props) => {
         <span className="text-center text-ui-fg-base text-small-regular mt-6">
           Hesap oluşturarak, depremtek.com{" "}
           <LocalizedClientLink
+            href="/sozlesmeler/uyelik-sozlesmesi"
+            className="underline"
+          >
+            Üyelik Sözleşmesi ve Kullanım Koşullarını
+          </LocalizedClientLink>
+          ,{" "}
+          <LocalizedClientLink
             href="/gizlilik-ve-guvenlik"
             className="underline"
           >
-            Gizlilik ve Güvenlik Sözleşmesini
+            Gizlilik ve Güvenlik Politikasını
           </LocalizedClientLink>{" "}
           ve{" "}
           <LocalizedClientLink

@@ -5,7 +5,7 @@ import { listBlogPosts } from "@lib/data/blog"
 import { listSellers } from "@lib/data/sellers"
 import { PRIMARY_REGION } from "@lib/util/seo"
 
-const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "https://depremmarket.com"
+const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "https://depremtek.com"
 
 /**
  * Sitemap YALNIZ birincil bölge önekini listeler.
@@ -67,6 +67,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       },
       {
         url: `${baseUrl}${langPath}/teslimat-ve-iade`,
+        lastModified: new Date(),
+        changeFrequency: "monthly",
+        priority: 0.5,
+      },
+      {
+        url: `${baseUrl}${langPath}/sozlesmeler`,
         lastModified: new Date(),
         changeFrequency: "monthly",
         priority: 0.5,

@@ -2,7 +2,7 @@
 title: "Deprem Çantası Nasıl Hazırlanır? Eksiksiz Rehber"
 description: "Olası bir afet sonrasında ilk 72 saat hayati önem taşır. Bu rehberde acil durum deprem çantasında bulunması gereken her şeyi adım adım listeledik."
 date: "2026-06-05"
-author: "AFAD Gönüllüsü Ahmet Yılmaz"
+author: "depremtek.com Editörü"
 image: "/images/blog/deprem-cantasi.png"
 related_products: ["profesyonel-deprem-cantasi", "mini-deprem-cantasi", "sarj-edilebilir-fener", "ilk-yardim-kiti"]
 ---

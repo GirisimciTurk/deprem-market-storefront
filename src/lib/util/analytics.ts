@@ -1,4 +1,5 @@
 import { sendTrack } from "@lib/data/track"
+import { analyticsAllowed, readConsent } from "@lib/util/cookie-consent"
 
 
 /**
@@ -10,6 +11,9 @@ import { sendTrack } from "@lib/data/track"
  *   yapmış müşteride auth bağlamından kendisi ekler (istemci göndermez).
  * - `value` minor (kuruş) cinsindendir.
  * - Hata kullanıcıyı ASLA etkilemez (sessiz yutulur).
+ * - Yalnız ziyaretçi analitik çerezlere ONAY verdiyse çalışır (Çerez
+ *   Politikası: analiz amaçlı izleme açık rızaya bağlıdır); onay yoksa ne
+ *   oturum kimliği üretilir ne olay gönderilir.
  */
 const SESSION_KEY = "dm_session_id"
 
@@ -48,6 +52,13 @@ export type TrackPayload = {
 
 export function track(type: TrackEventType, payload: TrackPayload = {}): void {
   if (typeof window === "undefined") return
+  let consent = null
+  try {
+    consent = readConsent(window.localStorage)
+  } catch {
+    consent = null
+  }
+  if (!analyticsAllowed(consent)) return
   const session_id = getSessionId()
   if (!session_id) return
   void sendTrack({ type, session_id, ...payload }).catch(() => {})

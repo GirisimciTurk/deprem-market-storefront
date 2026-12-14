@@ -144,7 +144,8 @@ export default function SaticiStatusClient({
               <h3 className="font-bold text-sm text-gray-900">🏪 Firmamız Ol</h3>
               <p className="text-xs text-gray-655 leading-relaxed flex-1">
                 Kendi mağazanızı açıp ürünlerinizi satın; hizmeti kendiniz
-                yürütün. Biz yalnızca sattığınız ürünün komisyonunu alırız.
+                yürütün. Satışlarınızdan tüm kategorilerde %8 + KDV komisyon
+                alınır.
               </p>
               <LocalizedClientLink
                 href="/firma-ol"

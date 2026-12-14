@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest"
-import { reviewStatus, toStoreReview, type DtmProductReview } from "./review"
+import {
+  REVIEW_NOT_ELIGIBLE_MESSAGE,
+  expertReviewJobLabel,
+  reviewEligibilityMessage,
+  reviewEligibilityStatus,
+  reviewStatus,
+  toStoreReview,
+  type DtmProductReview,
+} from "./review"
 
 const raw = (extra: Partial<DtmProductReview> = {}): DtmProductReview => ({
   id: "rev_1",
@@ -65,5 +73,50 @@ describe("toStoreReview", () => {
     expect(r.pending_photos).toEqual([{ id: "prvp_2", url: "/files/b.webp" }])
     expect(toStoreReview(raw()).photos).toEqual([])
     expect(toStoreReview(raw()).pending_photos).toEqual([])
+  })
+})
+
+describe("reviewEligibilityStatus", () => {
+  it("uygun müşteriye formu açar", () => {
+    expect(reviewEligibilityStatus({ eligible: true })).toBe("eligible")
+  })
+
+  it("satın almamış, teslim almamış ve zaten yazmış müşteriyi ayırır", () => {
+    expect(reviewEligibilityStatus({ eligible: false, reason: "not_purchased" })).toBe("not_purchased")
+    expect(reviewEligibilityStatus({ eligible: false, reason: "not_delivered" })).toBe("not_delivered")
+    expect(reviewEligibilityStatus({ eligible: false, reason: "already_reviewed" })).toBe("already_reviewed")
+  })
+
+  it("tanınmayan neden uygun değildir; cevap yoksa durum bilinmez", () => {
+    expect(reviewEligibilityStatus({ eligible: false, reason: "yeni_bir_neden" })).toBe("not_purchased")
+    expect(reviewEligibilityStatus({ eligible: false })).toBe("not_purchased")
+    expect(reviewEligibilityStatus(null)).toBe("unknown")
+  })
+})
+
+describe("reviewEligibilityMessage", () => {
+  it("satın almamış müşteriye kuralı söyler", () => {
+    expect(reviewEligibilityMessage("not_purchased")).toBe(
+      "Yalnızca bu ürünü satın alıp teslim almış müşteriler değerlendirme yazabilir."
+    )
+    expect(REVIEW_NOT_ELIGIBLE_MESSAGE).toBe(reviewEligibilityMessage("not_purchased"))
+  })
+
+  it("misafire giriş yapmasını, teslim bekleyene teslimi beklemesini söyler", () => {
+    expect(reviewEligibilityMessage("guest")).toContain("giriş yapın")
+    expect(reviewEligibilityMessage("not_delivered")).toContain("teslim edildikten sonra")
+    expect(reviewEligibilityMessage("already_reviewed")).toContain("zaten değerlendirdiniz")
+    expect(reviewEligibilityMessage("eligible")).toBe("")
+  })
+})
+
+describe("expertReviewJobLabel", () => {
+  it("işin başlığını, türünü, tarihini ve kısa numarasını gösterir", () => {
+    expect(
+      expertReviewJobLabel({ id: "srq_01abcdef", kind: "job", title: "Su deposu montajı", at: "2026-11-02T09:00:00Z" })
+    ).toBe("Su deposu montajı · Tamamlanan iş · 2 Kasım 2026 · #ABCDEF")
+    expect(expertReviewJobLabel({ id: "exr_99zz11", kind: "request", title: "Uzman talebi", at: "" })).toBe(
+      "Uzman talebi · Yanıtlanan talep · #99ZZ11"
+    )
   })
 })
