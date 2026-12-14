@@ -1,12 +1,13 @@
 import { Metadata } from "next"
 import LegalDocument from "@modules/hukuk/legal-document"
-import { hukukBelgesi, tumHukukSluglari } from "@lib/hukuk"
+import { notFound } from "next/navigation"
+import { hukukBelgesi } from "@lib/hukuk"
 
 type Props = { params: Promise<{ slug: string }> }
 
-export function generateStaticParams() {
-  return tumHukukSluglari().map((slug) => ({ slug }))
-}
+// No generateStaticParams: the layout reads cookies/headers, so a statically
+// generated route fails at request time with DYNAMIC_SERVER_USAGE.
+export const dynamic = "force-dynamic"
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
@@ -16,5 +17,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function Page({ params }: Props) {
   const { slug } = await params
+  if (!hukukBelgesi(slug)) notFound()
   return <LegalDocument slug={slug} />
 }
